@@ -1,0 +1,9 @@
+# Keep the image small: no venv, data, weights or outputs (mount them as volumes).
+.venv
+.git
+data
+models
+artifacts
+notebooks
+**/__pycache__
+.pytest_cache

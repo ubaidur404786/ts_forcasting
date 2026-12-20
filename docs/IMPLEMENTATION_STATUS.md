@@ -25,7 +25,7 @@ Interpretation: on UCI, MIL evidence ranking is not faithful under this protocol
 modestly faithful. Superseded by the saved T2 run below.
 
 ## Planned
-T15 Docker/CI/docs.
+None. T1–T15 done. T15: Dockerfile + CI written; Docker image not built yet, CI not run yet (nothing pushed).
 
 ## T2 — Faithfulness script (done, 2026-12-20)
 - `scripts/faithfulness.py` + `configs/faithfulness.yaml`; writes `artifacts/results/faithfulness_<dataset>.json`

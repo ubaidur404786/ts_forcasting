@@ -101,12 +101,16 @@ Data, models and artifacts are not committed; the scripts recreate them. See [do
 configs/  YAML settings        scripts/  CLI entry points
 src/      data, models, training, explainability, causal tools
 app/      Streamlit dashboard (inference only)
+api/      FastAPI service (inference only)
 tests/    pytest suite (includes the forecast == baseline + Σ evidence check)
 docs/     guides and diagrams
 ```
 
 ## Tests
-`.\.venv\Scripts\python.exe -m pytest -q`: 29 passed.
+`.\.venv\Scripts\python.exe -m pytest -q`: 70 passed locally. CI (GitHub Actions, CPU) runs the same suite; bundle-dependent API tests skip there.
+
+## Docker and CI
+See [docs/deployment.md](docs/deployment.md).
 
 ## References
 - **Sea-Net (the author's paper):** *Sea-Net: A Small and Inherently Interpretable Neural Network for Time Series Classification.* [arXiv:2610.17939](https://arxiv.org/abs/2610.17939). This is the source of the MIL-based evidence idea behind the EvidenceCast head and of the multi-scale convolution block. Forecast-SEA adapts these ideas from classification to forecasting.
