@@ -19,3 +19,6 @@ ruptures>=1.1   # T8 change-point detection (PELT)
 # Optional, later phases only:
 # tigramite   # PCMCI
 # captum      # Integrated Gradients
+fastapi>=0.110   # T12 API service
+uvicorn>=0.29   # T12 API server
+httpx>=0.27     # T12 TestClient

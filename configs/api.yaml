@@ -1,0 +1,6 @@
+# T12 FastAPI service settings. Used by api/main.py.
+saved_dir: models/saved
+model_prefix: forecast_sea     # only bundles with MIL evidence are served
+default_model: forecast_sea_v1
+max_rows: 2000                 # reject oversized request bodies
+top_k: 5                       # drivers listed per request

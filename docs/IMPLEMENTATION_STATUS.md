@@ -25,7 +25,7 @@ Interpretation: on UCI, MIL evidence ranking is not faithful under this protocol
 modestly faithful. Superseded by the saved T2 run below.
 
 ## Planned
-T12 FastAPI · T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
+T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
 
 ## T2 — Faithfulness script (done, 2026-12-20)
 - `scripts/faithfulness.py` + `configs/faithfulness.yaml`; writes `artifacts/results/faithfulness_<dataset>.json`
@@ -145,3 +145,17 @@ overlap is the stricter measure. Stability means the evidence is consistent; it 
   - The registry has 15 bundles, built only from metrics files already on disk.
 - Fix: RTE timestamps carry mixed DST offsets, so log times are normalised to UTC before the join.
 - Tests: `tests/test_monitoring.py` (4). Suite: 62 passed.
+
+## T12 — FastAPI service (done, 2026-12-20)
+- `api/main.py` with settings in `configs/api.yaml`. It uses the same `Predictor` as the dashboard and imports nothing from `src/training`.
+- Endpoints: `GET /health`, `GET /models` (complete, non-smoke forecast_sea bundles only), `GET /models/{name}/schema` and `POST /predict`.
+- `POST /predict` returns:
+  - forecast and baseline
+  - evidence per channel, shape [H, C]
+  - the top-k drivers
+  - the additivity error
+  - a note that the evidence is model-attributed, not a root cause
+- The API rejects unknown names, path-like names and smoke bundles (404), too few rows, NaN windows and missing features (422), and oversized bodies (413).
+- New dependencies: fastapi, uvicorn, httpx.
+- Tested: `tests/test_api.py` (3 tests). Not load-tested or benchmarked.
+- Run: `.\.venv\Scripts\uvicorn.exe api.main:app --port 8000`
