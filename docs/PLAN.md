@@ -88,3 +88,9 @@ Full `pytest`, fresh-venv install test, README with real metrics and screenshots
 
 ---
 Optional later: X-IMS TEP loader, SNCF transport loader, quantile intervals (pinball loss).
+
+## Phase 13+ — Improvement programme (see IMPLEMENTATION_PLAN.md)
+- [x] Audit + plan + status docs
+- [x] T1 Evidence correctness (gross ranking, segment faithfulness, baseline guard)
+- [x] T2 Faithfulness script (`scripts/faithfulness.py`, JSON in artifacts/results)
+- [x] T3 Per-horizon evaluation, dataset-tagged results, RTE baselines (`scripts/evaluate.py`, `scripts/compare_results.py`)

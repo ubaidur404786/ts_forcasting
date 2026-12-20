@@ -35,3 +35,14 @@ def mase(y_true: np.ndarray, y_pred: np.ndarray, scale: float) -> float:
 def all_metrics(y_true: np.ndarray, y_pred: np.ndarray, scale: float) -> dict[str, float]:
     return {"mae": mae(y_true, y_pred), "rmse": rmse(y_true, y_pred),
             "mase": mase(y_true, y_pred, scale), "smape": smape(y_true, y_pred)}
+
+
+def per_horizon(y_true: np.ndarray, y_pred: np.ndarray, scale: float) -> list[dict[str, float]]:
+    """all_metrics for each forecast step separately; index 0 = 1 hour ahead."""
+    return [all_metrics(y_true[:, h:h + 1], y_pred[:, h:h + 1], scale)
+            for h in range(y_true.shape[1])]
+
+
+def at_steps(per: list[dict[str, float]], steps: list[int]) -> dict[str, dict[str, float]]:
+    """Pick 1-based steps (e.g. 1, 6, 24 hours ahead) out of a per_horizon list."""
+    return {f"{s}h": per[s - 1] for s in steps if 1 <= s <= len(per)}

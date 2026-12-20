@@ -30,7 +30,7 @@ ui.kpis([("Additivity check", "✓ exact" if gap < 1e-3 else "✗ broken", f"max
          ("Pushing down", f"{np.clip(ev, None, 0).sum():.2f} kW", "all teal pieces")])
 
 ui.section("Which signals mattered")
-ch = attr.rank_channels(ev, names).iloc[::-1]  # biggest at top of the bar chart
+ch = attr.rank_channels(ev, names, by="gross").iloc[::-1]  # most active (gross) at top
 ch["label"] = ch["channel"].map(ms.label)
 bar = go.Figure()
 bar.add_bar(y=ch["label"], x=ch["positive"], orientation="h", name="pushes up", marker_color=ui.UP)
@@ -39,6 +39,8 @@ bar.add_scatter(y=ch["label"], x=ch["total"], mode="markers", name="net",
                 marker=dict(symbol="diamond", size=11, color="#E6E9F0", line=dict(color="#0B0F17", width=1)))
 bar.update_layout(barmode="relative", height=420, xaxis_title="kW")
 st.plotly_chart(bar, width="stretch")
+ui.note("Sorted by gross evidence (up + |down|): a signal whose pushes cancel out still ranks "
+        "high, because it moved the forecast. The diamond shows the net effect.")
 
 ui.section("When in the past week the evidence came from")
 pt = attr.patch_totals(ev)  # [C, M]

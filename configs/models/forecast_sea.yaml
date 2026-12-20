@@ -18,7 +18,7 @@ model:
   use_sea_features: true
   mil:
     top_k: null                 # null = use all instances; int = top-k pooling
-    baseline: last_value        # last_value | seasonal_naive | learned
+    baseline: last_value        # last_value | seasonal_naive (horizon 24 only)
   quantiles: null               # e.g. [0.1, 0.5, 0.9] to enable intervals
 
 forecast:

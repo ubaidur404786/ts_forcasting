@@ -85,3 +85,64 @@ def integrated_gradients(model, x: torch.Tensor, steps: int) -> np.ndarray:
     model(path)["forecast"].sum().backward()
     avg_grad = path.grad.mean(dim=0)  # [L, C]
     return (x[0] * avg_grad).detach().numpy()
+
+
+# ---------------------------------------------------------------------------
+# Disjoint-segment protocol (preferred). Patches overlap (length 24, stride 12), so
+# masking "patch m" also hides half of patches m-1 and m+1 and over-credits whatever was
+# ranked first. Instead we split the window into NON-overlapping segments of `stride`
+# steps, give each segment the share of patch scores that falls on it, and mask segments.
+# Every time step is masked exactly once, so MIL order and random order remove the same
+# amount of input and their curves are directly comparable.
+# ---------------------------------------------------------------------------
+
+def segment_scores(scores: np.ndarray, lookback: int, patch_len: int, stride: int) -> np.ndarray:
+    """Patch scores [C, M] -> segment scores [C, S], S = ceil(lookback / stride).
+
+    Each patch spreads |score| evenly over the time steps it covers; a segment sums its steps.
+    """
+    c, m = scores.shape
+    per_step = np.zeros((c, lookback))
+    for j in range(m):
+        per_step[:, j * stride: j * stride + patch_len] += np.abs(scores[:, j:j + 1]) / patch_len
+    n_seg = int(np.ceil(lookback / stride))
+    pad = np.zeros((c, n_seg * stride - lookback))
+    return np.concatenate([per_step, pad], axis=1).reshape(c, n_seg, stride).sum(-1)  # [C, S]
+
+
+@torch.no_grad()
+def segment_deletion_curve(model, x: torch.Tensor, order: np.ndarray, n_seg: int,
+                           seg_len: int, steps: int) -> np.ndarray:
+    """Mask segments in `order` (flat indices into [C, S]) in `steps` chunks.
+
+    Returns [steps+1] mean |forecast change| vs the unmasked forecast.
+    """
+    base = _forecast(model, x)
+    xd, curve = x.clone(), [0.0]
+    for chunk in np.array_split(order, steps):
+        for flat in chunk:
+            c, s = divmod(int(flat), n_seg)
+            xd[0, s * seg_len:(s + 1) * seg_len, c] = 0.0  # 0 = train mean after scaling
+        curve.append(float(np.abs(_forecast(model, xd) - base).mean()))
+    return np.array(curve)
+
+
+def faithfulness_report(model, x: torch.Tensor, evidence: np.ndarray, steps: int,
+                        n_random: int, seed: int) -> dict:
+    """Compare deletion by MIL ranking vs random rankings on one window.
+
+    evidence [H, C, M] (any units; only the order matters). Higher area = removing that
+    evidence changed the forecast more. `ratio` > 1 means MIL beats random ordering.
+    """
+    plen, stride = model.patch_len, model.patch_stride
+    seg = segment_scores(np.abs(evidence).sum(axis=0), x.shape[1], plen, stride)  # [C, S]
+    n_seg = seg.shape[1]
+    mil = segment_deletion_curve(model, x, np.argsort(-seg, axis=None), n_seg, stride, steps)
+    rng = np.random.default_rng(seed)
+    rand = np.stack([segment_deletion_curve(model, x, rng.permutation(seg.size), n_seg, stride, steps)
+                     for _ in range(n_random)])
+    rand_areas = rand.mean(axis=1)
+    return {"mil_curve": mil, "random_curve_mean": rand.mean(axis=0),
+            "mil_area": area(mil), "random_area_mean": float(rand_areas.mean()),
+            "random_area_std": float(rand_areas.std()),
+            "ratio": area(mil) / max(float(rand_areas.mean()), 1e-12)}

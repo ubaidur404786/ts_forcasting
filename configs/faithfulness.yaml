@@ -1,0 +1,12 @@
+# Settings for scripts/faithfulness.py (disjoint-segment deletion test vs random orders).
+n_windows: 50        # evenly spaced test windows per model
+steps: 8             # deletion steps (fraction of segments masked grows 0 -> 1)
+n_random: 5          # random segment orders per window (the baseline)
+seed: 0
+models:              # bundle dir -> processed parquet it was trained on
+  - bundle: models/saved/forecast_sea_v1
+    dataset: uci_household
+    data: data/processed/uci_household_hourly.parquet
+  - bundle: models/saved/forecast_sea_rte_v1
+    dataset: force_rte
+    data: data/processed/force_rte_hourly.parquet

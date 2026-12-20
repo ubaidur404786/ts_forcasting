@@ -31,3 +31,12 @@ def test_top_k_keeps_additivity():
     assert (nonzero <= 3).all()
     total = out["baseline"] + out["evidence"].sum(dim=(2, 3))
     assert torch.allclose(out["forecast"], total, atol=1e-5)
+
+
+def test_seasonal_naive_baseline_rejects_wrong_horizon():
+    import pytest
+    from src.models.forecast_head import make_baseline
+    x = torch.randn(2, 48, 3)
+    assert make_baseline(x, 0, 24, "seasonal_naive").shape == (2, 24)
+    with pytest.raises(ValueError):
+        make_baseline(x, 0, 6, "seasonal_naive")

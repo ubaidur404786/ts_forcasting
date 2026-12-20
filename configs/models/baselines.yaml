@@ -17,3 +17,5 @@ lightgbm:
   early_stopping_rounds: 30
 
 mase_season: 24               # MASE scale = mean |y_t - y_{t-24}| on train
+report_steps: [1, 6, 24]      # per-horizon metrics highlighted at these hours ahead
+eval_batch_size: 64          # windows per forward pass when scoring a saved bundle (CPU)

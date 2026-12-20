@@ -24,3 +24,29 @@ def test_mase_scale_and_value():
 def test_seasonal_naive_repeats():
     x = np.arange(6, dtype=float)[None, :]              # [1, L=6]
     assert seasonal_naive(x, horizon=4, season=3).tolist() == [[3, 4, 5, 3]]
+
+
+def test_per_horizon_matches_overall_mae():
+    rng = np.random.default_rng(0)
+    y, p = rng.normal(size=(20, 24)), rng.normal(size=(20, 24))
+    per = M.per_horizon(y, p, scale=1.0)
+    assert len(per) == 24
+    assert np.isclose(np.mean([m["mae"] for m in per]), M.mae(y, p))
+    picked = M.at_steps(per, [1, 6, 24, 99])
+    assert list(picked) == ["1h", "6h", "24h"] and picked["24h"] == per[23]
+
+
+def test_compare_filters_by_dataset(tmp_path):
+    import importlib.util
+    import json
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location(
+        "compare_results", Path(__file__).resolve().parents[1] / "scripts/compare_results.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    m = {"mae": 1.0, "rmse": 1.0, "mase": 1.0, "smape": 1.0}
+    for name, ds in [("a", "x"), ("b", "y")]:
+        (tmp_path / f"{name}.json").write_text(json.dumps({"dataset": ds, "units": "MW", "results": {name: m}}))
+    (tmp_path / "old.json").write_text(json.dumps({"units": "kW", "results": {"old": m}}))
+    got = mod.load_results("x", tmp_path)
+    assert [list(r["results"]) for r in got] == [["a"]]
