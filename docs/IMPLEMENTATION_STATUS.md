@@ -25,7 +25,7 @@ Interpretation: on UCI, MIL evidence ranking is not faithful under this protocol
 modestly faithful. Superseded by the saved T2 run below.
 
 ## Planned
-T6 DLinear/TCN · T7 stability · T8 deviation/change points · T9 counterfactual
+T7 stability · T8 deviation/change points · T9 counterfactual
 strategies · T10 reports · T11 monitoring · T12 FastAPI · T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
 
 ## T2 — Faithfulness script (done, 2026-12-20)
@@ -77,3 +77,14 @@ Forecast-SEA at every highlighted step.
   - RTE: MAE 1188 (1342) MW, RMSE 1754 (1898), MASE 0.442 (0.499); coverage 0.753, width 3369 MW. Ran all 30 epochs; val still falling.
 - Faithfulness (`configs/faithfulness_q.yaml`): UCI ratio 1.13, beats random 77% (old 1.00, 50%); RTE 1.25, 98% (old 1.23, 98%).
 - Caveats: intervals slightly under-cover; gain cannot be split between loss change and extra heads; evidence = model sensitivity, not causality.
+
+## T6 — DLinear + TCN neural baselines (done, 2026-12-20)
+- `src/models/baselines_nn.py`: DLinear (25 h moving-average trend + remainder, univariate on the target channel) and TCN (6 dilated causal residual blocks over all channels, receptive field 253 h).
+- `scripts/train.py` picks the model from `model.name`. It uses the same splits, scaler, trainer and metrics. A full (non-smoke) baseline run writes `artifacts/results/<name>_<dataset>.json` with per-horizon metrics, so the benchmark page lists it.
+- Configs: `configs/models/{dlinear,tcn,dlinear_rte,tcn_rte}.yaml`. Bundle READMEs say baselines give no MIL evidence.
+- Tests: `tests/test_baselines_nn.py` (shapes, TCN causality, loss falls). Smoke runs on both datasets succeed (≤0.03 GB VRAM).
+- Test results (MAE / RMSE / MASE):
+  - UCI (kW): DLinear 0.437 / 0.592 / 0.659; TCN 0.428 / 0.579 / 0.646. For comparison: Forecast-SEA point 0.439, quantile P50 0.416, LightGBM 0.418.
+  - RTE (MW): DLinear 1465 / 2107 / 0.545; TCN 1816 / 2414 / 0.675. For comparison: Forecast-SEA point 1342, quantile P50 1188, LightGBM 1530.
+  - Run times: DLinear 216–265 s, TCN 467–683 s; peak VRAM ≤0.03 GB.
+- Reading: on UCI, every learned model lands within about 0.02 kW MAE of the others. On RTE, Forecast-SEA clearly beats the neural baselines. TCN does worst on RTE, possibly underfit with the default settings (no tuning was done).

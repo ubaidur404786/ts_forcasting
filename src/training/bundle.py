@@ -28,11 +28,18 @@ def save_bundle(out_dir: Path, model: torch.nn.Module, config: dict, scaler_path
     _dump(out_dir / "feature_schema.json", schema)
     _dump(out_dir / "metrics.json", metrics)
     _dump(out_dir / "training_metadata.json", metadata)
+    units = metrics.get("units", "target units")
+    name = config["model"].get("name", "forecast_sea")
+    if name == "forecast_sea":
+        how = ("Rebuild `ForecastSEA(config['model'], ...)` using `feature_schema.json`.\n"
+               "Forecast = baseline + sum of MIL evidence. Evidence is a model-attributed driver,\n"
+               "not a root cause.\n")
+    else:  # neural baseline: accuracy benchmark only, no evidence
+        how = ("Neural baseline: rebuild with `src.models.baselines_nn.build_nn_baseline`.\n"
+               "It gives no MIL evidence; it is only an accuracy benchmark.\n")
     (out_dir / "README.md").write_text(
-        "# Forecast-SEA saved bundle\n\n"
-        "Load with `torch.load('model_weights.pt', weights_only=True)` and rebuild\n"
-        "`ForecastSEA(config['model'], ...)` using `feature_schema.json`.\n"
+        f"# {name} saved bundle\n\n"
+        "Load with `torch.load('model_weights.pt', weights_only=True)`.\n" + how +
         "Inputs are scaled with `scaler.joblib` (fitted on the train split only).\n"
-        "Forecast = baseline + sum of MIL evidence. Evidence is a model-attributed driver,\n"
-        f"not a root cause. Metrics in `metrics.json` are on the chronological test split ({metrics.get('units', 'target units')}).\n")
+        f"Metrics in `metrics.json` are on the chronological test split ({units}).\n")
     return out_dir

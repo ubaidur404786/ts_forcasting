@@ -1,0 +1,19 @@
+# TCN neural baseline (T6) on uci_household. Same splits / trainer / metrics as Forecast-SEA.
+# Run: .\.venv\Scripts\python.exe scripts/train.py --config configs/models/tcn.yaml [--smoke]
+dataset_config: configs/datasets/uci_household.yaml
+training_config: configs/training/default.yaml
+
+model:
+  name: tcn
+  channels: 64            # hidden conv channels (same width as d_model)
+  kernel: 3
+  levels: 6               # dilations 1..32 -> receptive field 253 h >= lookback 168
+  dropout: 0.1
+
+forecast:
+  lookback: 168
+  horizon: 24
+
+output:
+  save_dir: models/saved/tcn_v1
+  checkpoint_dir: models/checkpoints/tcn_v1

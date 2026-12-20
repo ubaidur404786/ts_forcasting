@@ -96,3 +96,4 @@ Optional later: X-IMS TEP loader, SNCF transport loader, quantile intervals (pin
 - [x] T3 Per-horizon evaluation, dataset-tagged results, RTE baselines (`scripts/evaluate.py`, `scripts/compare_results.py`)
 - [x] T4 Data validation (`src/data/validation.py`, `scripts/validate_data.py`, check in `prepare_data.py`)
 - [x] T5 Quantile forecasting (UCI + RTE trained, faithfulness checked)
+- [x] T6 DLinear + TCN baselines (UCI + RTE trained)

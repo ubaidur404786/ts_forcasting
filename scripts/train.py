@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 import sys
 import time
 from pathlib import Path
@@ -20,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))  # so "src" imports work when run as a script
 
 from src.data.windowing import make_windows, split_mask  # noqa: E402
-from src.evaluation.metrics import all_metrics, interval_metrics, mase_scale  # noqa: E402
+from src.evaluation.metrics import all_metrics, at_steps, interval_metrics, mase_scale, per_horizon  # noqa: E402
+from src.models.baselines_nn import build_nn_baseline  # noqa: E402
 from src.models.forecast_sea import ForecastSEA  # noqa: E402
 from src.training.bundle import save_bundle  # noqa: E402
 from src.training.trainer import fit, pick_device, predict, predict_quantiles  # noqa: E402
@@ -43,6 +45,27 @@ def loaders(X, y, sets, bs) -> dict[str, DataLoader]:
         ds = TensorDataset(torch.from_numpy(X[m]), torch.from_numpy(y[m]))
         out[k] = DataLoader(ds, batch_size=bs, shuffle=(k == "train"), num_workers=0)
     return out
+
+
+def build_model(mcfg: dict, n_ch: int, L: int, H: int, tidx: int) -> torch.nn.Module:
+    """Forecast-SEA, or a neural baseline (DLinear / TCN) picked by model.name."""
+    if mcfg.get("name", "forecast_sea") == "forecast_sea":
+        return ForecastSEA(mcfg, n_ch, L, H, tidx)
+    return build_nn_baseline(mcfg, n_ch, L, H, tidx)
+
+
+def write_result(name: str, ds: dict, bundle: Path, y, pred, scale, L: int, H: int) -> None:
+    """Baseline test metrics as artifacts/results/<name>_<dataset>.json (same format as evaluate.py)."""
+    per = per_horizon(y, pred, scale)
+    steps = load("configs/models/baselines.yaml")["report_steps"]
+    res = {name: {**all_metrics(y, pred, scale), "at_steps": at_steps(per, steps), "per_horizon": per}}
+    out = {"model": name, "dataset": ds["name"], "bundle": str(bundle.relative_to(ROOT).as_posix()),
+           "split": "test", "n_test_windows": len(y), "units": ds["target_unit"], "lookback": L,
+           "horizon": H, "created": datetime.now().isoformat(timespec="seconds"), "results": res}
+    path = ROOT / "artifacts/results" / f"{name}_{ds['name']}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, indent=2))
+    print("wrote", path.relative_to(ROOT))
 
 
 def main() -> int:
@@ -73,7 +96,7 @@ def main() -> int:
     print("device:", device, "| windows:", {k: int(m.sum()) for k, m in sets.items()})
     dl = loaders(X, y, sets, tcfg["batch_size"])
 
-    model = ForecastSEA(cfg["model"], len(cols), L, H, tidx)
+    model = build_model(cfg["model"], len(cols), L, H, tidx)
     print("parameters:", sum(p.numel() for p in model.parameters()))
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats()
@@ -111,6 +134,8 @@ def main() -> int:
             "training": tcfg, "history": hist}
     save_bundle(out, model, cfg, scaler_path, schema, metrics, meta)
     print("saved", out.relative_to(ROOT))
+    if cfg["model"].get("name", "forecast_sea") != "forecast_sea" and not args.smoke:  # benchmark row for the dashboard
+        write_result(cfg["model"]["name"], ds, out, y_test, pred, scale, L, H)
     return 0
 
 

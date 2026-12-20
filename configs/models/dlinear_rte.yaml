@@ -1,0 +1,16 @@
+# DLinear neural baseline (T6) on force_rte. Same splits / trainer / metrics as Forecast-SEA.
+# Run: .\.venv\Scripts\python.exe scripts/train.py --config configs/models/dlinear_rte.yaml [--smoke]
+dataset_config: configs/datasets/force_rte.yaml
+training_config: configs/training/default.yaml
+
+model:
+  name: dlinear
+  moving_avg: 25          # trend = 25-hour moving average (DLinear paper default)
+
+forecast:
+  lookback: 168
+  horizon: 24
+
+output:
+  save_dir: models/saved/dlinear_rte_v1
+  checkpoint_dir: models/checkpoints/dlinear_rte_v1
