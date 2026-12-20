@@ -1,0 +1,15 @@
+# Settings for scripts/counterfactual.py (T9): counterfactual sensitivity per replacement strategy.
+n_windows: 30                  # evenly spaced clean test windows per model
+replace_last: 24               # replace the last N hours of each channel's lookback window
+strategies: [mean, median, rolling, seasonal]   # 'user' needs a value, so it is UI-only
+period: 24                     # seasonal strategy: same hour one period earlier
+rolling: 24                    # rolling strategy: mean of the N hours before the slice
+clip_to_train_range: true      # clip replacements to train-split (min, max) per channel
+top_k: 5                       # top-k channels compared across strategies
+models:
+  - bundle: models/saved/forecast_sea_v1
+    name: uci_household
+    data: data/processed/uci_household_hourly.parquet
+  - bundle: models/saved/forecast_sea_rte_v1
+    name: force_rte
+    data: data/processed/force_rte_hourly.parquet

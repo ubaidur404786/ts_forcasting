@@ -37,3 +37,24 @@ def test_granger_finds_planted_driver():
     df = pd.DataFrame({"y": y, "x": np.cumsum(x), "z": np.cumsum(rng.normal(size=600))})
     t = granger.granger_table(df, "y", ["x", "z"], maxlag=5, alpha=0.05).set_index("channel")
     assert t.loc["x", "candidate_causal_driver"] and not t.loc["z", "candidate_causal_driver"]
+
+
+def test_strategies_and_clipping(tmp_path):
+    df, _, out = _setup(tmp_path)
+    p = Predictor.load(out)
+    L, col = p.schema["lookback"], FEATS[0]
+    win = df.iloc[-L:]
+    x = win[col].to_numpy(dtype=float)
+    # seasonal: each replaced row takes the value one period earlier
+    v = cf.replacement_values(p, win, col, L - 3, L, "seasonal", period=4)
+    np.testing.assert_allclose(v, x[L - 7:L - 4])
+    # rolling: mean of the rows just before the slice
+    v = cf.replacement_values(p, win, col, L - 2, L, "rolling", rolling=5)
+    np.testing.assert_allclose(v, x[L - 7:L - 2].mean())
+    # median: median of the unreplaced rows
+    v = cf.replacement_values(p, win, col, 0, 2, "median")
+    np.testing.assert_allclose(v, np.median(x[2:]))
+    # user value far outside the range is clipped into the bounds
+    r = cf.counterfactual(p, df, col, 0, 3, value=1e6, bounds=(0.0, 5.0))
+    assert r["n_clipped"] == 3 and (r["replacement"] == 5.0).all()
+    np.testing.assert_allclose(r["delta"], r["counterfactual"] - r["original"], atol=1e-6)

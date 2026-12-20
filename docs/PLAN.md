@@ -99,3 +99,4 @@ Optional later: X-IMS TEP loader, SNCF transport loader, quantile intervals (pin
 - [x] T6 DLinear + TCN baselines (UCI + RTE trained)
 - [x] T7 Evidence stability (Spearman / top-k under noise, 4 bundles)
 - [x] T8 Deviation events (MAD z, CUSUM) + PELT change points on test residuals
+- [x] T9 Counterfactual strategies (mean/median/rolling/seasonal/user) + train-range clipping

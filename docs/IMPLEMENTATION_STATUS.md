@@ -25,8 +25,7 @@ Interpretation: on UCI, MIL evidence ranking is not faithful under this protocol
 modestly faithful. Superseded by the saved T2 run below.
 
 ## Planned
-T9 counterfactual
-strategies · T10 reports · T11 monitoring · T12 FastAPI · T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
+T10 reports · T11 monitoring · T12 FastAPI · T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
 
 ## T2 — Faithfulness script (done, 2026-12-20)
 - `scripts/faithfulness.py` + `configs/faithfulness.yaml`; writes `artifacts/results/faithfulness_<dataset>.json`
@@ -112,3 +111,13 @@ overlap is the stricter measure. Stability means the evidence is consistent; it 
 - Results (artifacts/results/deviation_*.json): UCI 4416 h → 93 z-flags, 66 events, 88 CUSUM alarms, 3 PELT segments;
   RTE 2448 h → 40 z-flags, 10 events, 77 CUSUM alarms, 13 PELT segments.
 - Events are statistical deviations of actual vs forecast, not physical causes. Tests: `tests/test_deviation.py` (5).
+
+## T9 — Counterfactual strategies (done, 2026-12-20)
+- `src/causal/counterfactual.py`: replacement strategies mean (train), median (rest of window), rolling (N h before the
+  slice), seasonal (same hour one period earlier), user value; optional clipping to train-split (min, max), `n_clipped` reported.
+  The old `value=` call still works (= user strategy). Float32/int columns are cast before replacement.
+- `scripts/counterfactual.py` + `configs/counterfactual.yaml`: replace the last 24 h of each channel on clean test windows.
+- Results (artifacts/results/counterfactual_*.json): UCI 26 windows, RTE 30. Top-5 channel overlap between strategies
+  0.8–1.0 on both. Magnitudes depend on the strategy: RTE `consommation` 7568 (mean) vs 1839 (seasonal), in target units.
+  Seasonal leaves calendar features nearly unchanged (they repeat daily), so their sensitivity is ~0 there.
+- Label: counterfactual sensitivity of the model, not a physical cause. Tests: `tests/test_counterfactual.py` (4). Suite: 56 passed.
