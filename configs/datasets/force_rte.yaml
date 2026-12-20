@@ -1,0 +1,46 @@
+# Stage 2 dataset: French national electricity (RTE eCO2mix) + Paris hourly temperature.
+# Licences: RTE eCO2mix via ODRE = Licence Ouverte / Etalab 2.0; Open-Meteo archive = CC BY 4.0.
+# Download: .\.venv\Scripts\python.exe scripts/download_data.py --dataset force_rte
+name: force_rte
+raw_dir: data/raw/force_rte
+rte_file: eco2mix_national.csv
+weather_file: openmeteo_paris.csv
+processed_file: data/processed/force_rte_hourly.parquet
+
+period:                     # small range on purpose (laptop); end is exclusive
+  start: "2022-01-01"
+  end: "2024-01-01"
+
+rte:
+  url: https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/eco2mix-national-cons-def/exports/csv
+  time_column: date_heure    # UTC ISO timestamps in the source
+  # MW columns kept. Excluded on purpose: prevision_j / prevision_j1 (RTE's own forecasts),
+  # taux_co2 (derived from the mix), exchanges (mixed types, partly commercial).
+  columns: [consommation, nucleaire, eolien, solaire, hydraulique, gaz]
+
+weather:
+  url: https://archive-api.open-meteo.com/v1/archive
+  latitude: 48.85
+  longitude: 2.35
+  variable: temperature_2m   # degC, requested in UTC
+
+timezone: Europe/Paris       # index is converted to local time for calendar features
+
+resample:
+  frequency: 1h
+  max_missing_fraction: 0.5  # source is 15/30-min; an hour needs >= half its readings
+
+missing_values:
+  max_gap_hours: 6
+
+target: consommation          # MW, national load
+target_unit: MW
+features:                     # ordered; saved in feature_schema.json
+  - consommation
+  - temperature_2m
+  - nucleaire
+  - eolien
+  - solaire
+  - hydraulique
+  - gaz
+calendar_features: [hour_sin, hour_cos, dow_sin, dow_cos]

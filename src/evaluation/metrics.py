@@ -1,0 +1,37 @@
+# Forecast error metrics on ORIGINAL units (kW), never on scaled values.
+# All take y_true, y_pred of shape [N, H].
+from __future__ import annotations
+
+import numpy as np
+
+
+def mae(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    return float(np.mean(np.abs(y_true - y_pred)))
+
+
+def rmse(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    return float(np.sqrt(np.mean((y_true - y_pred) ** 2)))
+
+
+def smape(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    """Symmetric MAPE in percent; 0/0 pairs count as 0 error."""
+    denom = np.abs(y_true) + np.abs(y_pred)
+    ratio = np.divide(2 * np.abs(y_true - y_pred), denom,
+                      out=np.zeros_like(denom, dtype=float), where=denom > 0)
+    return float(100 * np.mean(ratio))
+
+
+def mase_scale(train_series: np.ndarray, season: int) -> float:
+    """Mean |y_t - y_{t-season}| on the TRAIN series (NaN pairs ignored)."""
+    diff = np.abs(train_series[season:] - train_series[:-season])
+    return float(np.nanmean(diff))
+
+
+def mase(y_true: np.ndarray, y_pred: np.ndarray, scale: float) -> float:
+    """MAE divided by the seasonal-naive MAE on train. <1 beats seasonal naive."""
+    return mae(y_true, y_pred) / scale
+
+
+def all_metrics(y_true: np.ndarray, y_pred: np.ndarray, scale: float) -> dict[str, float]:
+    return {"mae": mae(y_true, y_pred), "rmse": rmse(y_true, y_pred),
+            "mase": mase(y_true, y_pred, scale), "smape": smape(y_true, y_pred)}

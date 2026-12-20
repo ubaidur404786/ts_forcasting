@@ -1,0 +1,33 @@
+# Stage 1 dataset: UCI Individual Household Electric Power Consumption (id 235).
+# Licence: CC BY 4.0. Source: https://archive.ics.uci.edu/dataset/235
+name: uci_household
+download_url: https://archive.ics.uci.edu/static/public/235/individual+household+electric+power+consumption.zip
+raw_dir: data/raw/uci_household
+raw_file: household_power_consumption.txt   # ~127 MB unzipped, ~20 MB zip
+processed_file: data/processed/uci_household_hourly.parquet
+
+parsing:
+  separator: ";"
+  na_values: ["?"]
+  date_format: "%d/%m/%Y %H:%M:%S"   # day-first, local French time, no tz info in source
+  timezone: null
+
+resample:
+  frequency: 1h
+  aggregation: mean          # mean of 1-min readings per hour
+  max_missing_fraction: 0.5  # hour dropped to NaN if >50% minutes missing
+
+missing_values:
+  strategy: interpolate      # time interpolation for short gaps
+  max_gap_hours: 6           # longer gaps stay NaN; windows touching them are skipped
+
+target: Global_active_power   # kW
+target_unit: kW
+features:                     # ordered; this order is saved in feature_schema.json
+  - Global_active_power       # kW (target, also an input)
+  - Voltage                   # V
+  - Global_intensity          # A (near-proportional to active power: not independent)
+  - Sub_metering_1            # Wh, kitchen
+  - Sub_metering_2            # Wh, laundry
+  - Sub_metering_3            # Wh, water heater + AC
+calendar_features: [hour_sin, hour_cos, dow_sin, dow_cos]

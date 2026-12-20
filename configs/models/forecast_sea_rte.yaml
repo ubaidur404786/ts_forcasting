@@ -1,0 +1,37 @@
+# Forecast-SEA model + training config (Stage 2: RTE France national load).
+# Edit values here; never hardcode them in source.
+# OOM fallback order: batch_size -> d_model -> encoder_layers -> n features -> lookback.
+
+dataset_config: configs/datasets/force_rte.yaml
+training_config: configs/training/default.yaml
+
+model:
+  name: forecast_sea
+  d_model: 64
+  n_heads: 4
+  encoder_layers: 2
+  ff_dim: 128
+  dropout: 0.1
+  patch_length: 24
+  patch_stride: 12
+  sea_conv_kernels: [3, 5, 7]   # SEA-Net-inspired multi-scale temporal convs
+  use_sea_features: true
+  mil:
+    top_k: null                 # null = use all instances; int = top-k pooling
+    baseline: last_value        # last_value | seasonal_naive | learned
+  quantiles: null               # e.g. [0.1, 0.5, 0.9] to enable intervals
+
+forecast:
+  lookback: 168
+  horizon: 24
+
+output:
+  save_dir: models/saved/forecast_sea_rte_v1
+  checkpoint_dir: models/checkpoints/forecast_sea_rte_v1
+
+# Phase 9 root-cause tools (used by scripts / dashboard, not training).
+causal:
+  anomaly_window: 168     # rolling window (hours) for residual z-score
+  anomaly_z: 3.0          # |z| above this = anomaly
+  granger_maxlag: 24      # hours of lag tested
+  granger_alpha: 0.05     # p-value threshold for "candidate causal driver"

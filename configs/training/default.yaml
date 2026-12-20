@@ -1,0 +1,20 @@
+# Training defaults sized for a 6 GB laptop GPU and 8 GB RAM.
+training:
+  batch_size: 8
+  epochs: 30
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  optimizer: adamw
+  grad_clip_norm: 1.0
+  early_stopping_patience: 5
+  mixed_precision: true      # FP16 autocast on CUDA; ignored on CPU
+  num_workers: 0             # Windows-safe; avoids RAM-heavy worker processes
+  seed: 42
+  device: auto               # auto | cuda | cpu
+  allow_cpu_training: false  # refuse a large CPU run unless explicitly enabled
+  smoke_test_batches: 5      # used by --smoke flag
+
+splits:                      # chronological, never random
+  train: 0.7
+  val: 0.15
+  test: 0.15

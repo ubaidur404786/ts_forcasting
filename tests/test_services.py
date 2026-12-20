@@ -1,0 +1,40 @@
+# Tests for app/services/model_service.py. Run: .\.venv\Scripts\python.exe -m pytest -q tests/test_services.py
+import ast
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from app.services import model_service as ms
+
+APP = Path(__file__).resolve().parents[1] / "app"
+
+
+def test_window_ends_skip_gaps():
+    df = pd.DataFrame({"a": np.arange(20.0)})
+    df.iloc[10, 0] = np.nan
+    ends = ms.complete_window_ends(df, lookback=4, horizon=2)
+    assert ends and all(not (e - 4 <= 10 < e + 2) for e in ends)
+    assert 4 in ends and 18 in ends
+
+
+def test_comparison_table(tmp_path):
+    (tmp_path / "m").mkdir(); (tmp_path / "r").mkdir()
+    (tmp_path / "m" / "metrics.json").write_text(json.dumps(
+        {"mae": 2.0, "rmse": 3.0, "mase": 1.0, "smape": 9.0}))
+    (tmp_path / "r" / "b.json").write_text(json.dumps(
+        {"results": {"naive": {"mae": 1.0, "rmse": 2.0, "mase": 0.5, "smape": 8.0}}}))
+    tab = ms.comparison_table(tmp_path / "m", tmp_path / "r")
+    assert list(tab["model"]) == ["naive", "forecast_sea"]
+
+
+def test_app_never_imports_training():
+    for f in APP.rglob("*.py"):
+        for node in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+            names = []
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                names = [node.module or ""]
+            assert not any(n.startswith("src.training") for n in names), f

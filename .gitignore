@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data, weights and generated outputs stay local
+data/**
+!data/**/.gitkeep
+models/**
+!models/**/.gitkeep
+artifacts/**
+!artifacts/**/.gitkeep
+*.pt
+*.pth
+*.joblib
+*.parquet
+*.zip
+
+# Office lock files
+~$*

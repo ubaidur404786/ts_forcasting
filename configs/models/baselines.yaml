@@ -1,0 +1,19 @@
+# Baseline models (Phase 3). Run: scripts/evaluate.py --model seasonal_naive|lightgbm
+dataset_config: configs/datasets/uci_household.yaml
+training_config: configs/training/default.yaml
+
+forecast:
+  lookback: 168
+  horizon: 24
+
+seasonal_naive:
+  seasons: [24, 168]          # repeat yesterday / last week
+
+lightgbm:
+  target_lags: [1, 2, 3, 6, 12, 24, 48, 72, 168]   # hours before forecast origin
+  n_estimators: 300
+  learning_rate: 0.05
+  num_leaves: 31
+  early_stopping_rounds: 30
+
+mase_season: 24               # MASE scale = mean |y_t - y_{t-24}| on train

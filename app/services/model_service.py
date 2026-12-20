@@ -1,0 +1,77 @@
+# Dashboard data/model access. Loads ONLY the saved bundle + processed data; never trains.
+# Used by app/dashboard.py and app/pages/*. No imports from src/training.
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import streamlit as st
+import yaml
+
+from src.inference.predict import Predictor
+
+ROOT = Path(__file__).resolve().parents[2]
+CFG_PATH = ROOT / "configs" / "dashboard.yaml"
+
+
+def load_config() -> dict:
+    """Dashboard settings from configs/dashboard.yaml."""
+    return yaml.safe_load(CFG_PATH.read_text())
+
+
+def causal_config() -> dict:
+    """The `causal:` block of the model config (anomaly / Granger settings)."""
+    path = ROOT / load_config()["causal_config"]
+    return yaml.safe_load(path.read_text())["causal"]
+
+
+@st.cache_resource
+def get_predictor() -> Predictor:
+    """Load the saved bundle once per server process."""
+    return Predictor.load(ROOT / load_config()["model_dir"])
+
+
+@st.cache_data
+def get_data() -> pd.DataFrame:
+    """Processed hourly data, restricted to the model's feature columns."""
+    schema = get_predictor().schema
+    return pd.read_parquet(ROOT / load_config()["data_path"])[schema["features"]]
+
+
+def complete_window_ends(df: pd.DataFrame, lookback: int, horizon: int) -> list[int]:
+    """End positions e where rows [e-L, e+H) have no NaN, so the forecast can be checked."""
+    ok = df.notna().all(axis=1).to_numpy().astype(int)
+    csum = np.concatenate([[0], np.cumsum(ok)])
+    ends = []
+    for e in range(lookback, len(df) - horizon + 1):
+        if csum[e + horizon] - csum[e - lookback] == lookback + horizon:
+            ends.append(e)
+    return ends
+
+
+def forecast_frame(p: Predictor, df: pd.DataFrame, end: int) -> pd.DataFrame:
+    """Forecast for window ending at `end`, with actuals and timestamps. Units: kW."""
+    H = p.schema["horizon"]
+    out = p.predict(df.iloc[:end])
+    actual = df[p.schema["target"]].iloc[end:end + H].to_numpy()
+    return pd.DataFrame({"time": df.index[end:end + H], "actual_kw": actual,
+                         "forecast_kw": out["forecast"], "baseline_kw": out["baseline"],
+                         "evidence_sum_kw": out["evidence"].sum(axis=(1, 2))})
+
+
+def comparison_table(p_metrics_dir: Path, results_dir: Path) -> pd.DataFrame:
+    """Test metrics of Forecast-SEA and saved baselines, read from JSON (never recomputed)."""
+    rows = []
+    m = json.loads((p_metrics_dir / "metrics.json").read_text())
+    rows.append({"model": "forecast_sea", **{k: m[k] for k in ("mae", "rmse", "mase", "smape")}})
+    for f in sorted(results_dir.glob("*.json")):
+        for name, met in json.loads(f.read_text()).get("results", {}).items():
+            rows.append({"model": name, **met})
+    return pd.DataFrame(rows).sort_values("mae").reset_index(drop=True)
+
+
+def to_csv(df: pd.DataFrame) -> bytes:
+    """CSV bytes for st.download_button."""
+    return df.to_csv(index=False).encode("utf-8")

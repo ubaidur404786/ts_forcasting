@@ -1,0 +1,7 @@
+# EvidenceCast dashboard settings (read by app/services/model_service.py).
+model_dir: models/saved/forecast_sea_v1
+data_path: data/processed/uci_household_hourly.parquet
+results_dir: artifacts/results
+causal_config: configs/models/forecast_sea.yaml
+top_k_patches: 10
+recent_windows: 500   # how many latest complete windows the picker offers
