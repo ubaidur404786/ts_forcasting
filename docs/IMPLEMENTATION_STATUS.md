@@ -25,7 +25,7 @@ Interpretation: on UCI, MIL evidence ranking is not faithful under this protocol
 modestly faithful. Superseded by the saved T2 run below.
 
 ## Planned
-T11 monitoring · T12 FastAPI · T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
+T12 FastAPI · T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
 
 ## T2 — Faithfulness script (done, 2026-12-20)
 - `scripts/faithfulness.py` + `configs/faithfulness.yaml`; writes `artifacts/results/faithfulness_<dataset>.json`
@@ -130,3 +130,18 @@ overlap is the stricter measure. Stability means the evidence is consistent; it 
 - Results (10 reports): MIL vs CF top-5 overlap 0.8–1.0. Granger tops are often calendar features (hour_cos for all RTE events),
   which reflects daily periodicity, not a driver. Every report states that none of the rankings proves physical causality.
 - Tests: `tests/test_report.py` (2). Suite: 58 passed.
+
+## T11 — Monitoring (done, 2026-12-20)
+- `src/monitoring/` (prediction_log, drift, alerts, registry), `scripts/monitor.py`, `configs/monitoring.yaml`.
+  A **replay** of the held-out test split, not live traffic: a forecast is issued every 24 h from past-only windows (gaps skipped)
+  and logged to JSONL. Actuals are joined by timestamp, giving a 7-day rolling MAE/RMSE. Feature PSI is computed for the last
+  168 test hours against the train split. Alerts fire when rolling MAE exceeds 1.5× the test MAE, at PSI ≥ 0.10 (warning)
+  and at PSI ≥ 0.25 (alert). Alerts are informational only; nothing retrains automatically.
+  Output: artifacts/monitoring/<name>/{predictions.jsonl, rolling_metrics.csv, summary.json} and artifacts/monitoring/registry.json.
+- Results:
+  - UCI: 193 issues, latest rolling MAE 0.511 against a test MAE of 0.439, so no error alert. There are 4 PSI alerts (Global_intensity 0.78, …) and 1 warning (Voltage).
+  - RTE: 109 issues, latest rolling MAE 1581 against a test MAE of 1342. Every load and generation channel is in PSI alert (gaz 7.6, temperature 5.1).
+    The RTE drift window is the Christmas week. One winter week compared with the whole train distribution inflates PSI, so this reflects seasonality as much as drift.
+  - The registry has 15 bundles, built only from metrics files already on disk.
+- Fix: RTE timestamps carry mixed DST offsets, so log times are normalised to UTC before the join.
+- Tests: `tests/test_monitoring.py` (4). Suite: 62 passed.

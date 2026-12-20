@@ -101,3 +101,4 @@ Optional later: X-IMS TEP loader, SNCF transport loader, quantile intervals (pin
 - [x] T8 Deviation events (MAD z, CUSUM) + PELT change points on test residuals
 - [x] T9 Counterfactual strategies (mean/median/rolling/seasonal/user) + train-range clipping
 - [x] T10 Investigation reports (JSON + HTML) with separate MIL / counterfactual / Granger rankings
+- [x] T11 Monitoring replay: prediction log, rolling metrics, PSI drift, alerts, local registry

@@ -1,0 +1,17 @@
+# Settings for scripts/monitor.py (T11). Replays the held-out TEST split as if it were live traffic:
+# results are labelled "replay", never presented as real production monitoring. No auto-retrain.
+issue_every: 24          # hours between forecast issues in the replay
+metric_window: 7D        # rolling window for MAE/RMSE over issues
+error_ratio_alert: 1.5   # alert if rolling MAE > ratio x bundle test MAE (metrics.json)
+drift_window: 168        # hours of most recent inputs compared with the train split
+psi_bins: 10
+psi_eps: 1.0e-4
+psi_warn: 0.10
+psi_alert: 0.25
+models:
+  - bundle: models/saved/forecast_sea_v1
+    name: uci_household
+    data: data/processed/uci_household_hourly.parquet
+  - bundle: models/saved/forecast_sea_rte_v1
+    name: force_rte
+    data: data/processed/force_rte_hourly.parquet
