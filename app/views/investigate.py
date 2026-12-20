@@ -30,7 +30,7 @@ with t1:
     fig.add_bar(x=flags["time"], y=flags["residual"], name="actual − forecast",
                 marker_color=np.where(flags["residual"] >= 0, ui.UP, ui.DOWN))
     fig.add_scatter(x=hit["time"], y=hit["residual"], mode="markers", name=f"|z| > {cc['anomaly_z']}",
-                    marker=dict(size=16, color="rgba(0,0,0,0)", line=dict(color="#FF5C7A", width=3)))
+                    marker=dict(size=16, color="rgba(0,0,0,0)", line=dict(color="#D93025", width=3)))
     fig.update_layout(height=340, yaxis_title="kW")
     st.plotly_chart(fig, width="stretch")
     st.markdown(f"<div class='ec-story'><b>{len(hit)}</b> of {len(flags)} hours were flagged as "
@@ -49,7 +49,7 @@ with t2:
     fig = go.Figure()
     fig.add_scatter(x=fr["time"], y=res["original"], name="original forecast", line=dict(color=ui.FORECAST, width=3))
     fig.add_scatter(x=fr["time"], y=res["counterfactual"], name="without this slice",
-                    line=dict(color="#A78BFA", width=3, dash="dash"))
+                    line=dict(color="#7B61FF", width=3, dash="dash"))
     fig.add_scatter(x=fr["time"], y=fr["actual_kw"], name="actual", line=dict(color=ui.ACTUAL, width=1.5))
     fig.update_layout(height=360, yaxis_title="kW", hovermode="x unified")
     st.plotly_chart(fig, width="stretch")
@@ -62,7 +62,7 @@ with t2:
     if "sens" in st.session_state:
         s = st.session_state["sens"].iloc[::-1]
         st.plotly_chart(go.Figure(go.Bar(y=s["channel"].map(ms.label), x=s["sensitivity_kw"],
-                                         orientation="h", marker_color="#A78BFA"))
+                                         orientation="h", marker_color="#7B61FF"))
                         .update_layout(height=360, xaxis_title="mean |Δ forecast| (kW)"), width="stretch")
 
 with t3:

@@ -1,0 +1,60 @@
+{
+  "mode": "replay of held-out test split (not live traffic)",
+  "bundle": "models/saved/forecast_sea_v1",
+  "n_issues": 193,
+  "test_mae": 0.4391385854213515,
+  "latest_rolling": {
+    "mae": 0.5111141240321431,
+    "rmse": 0.7238097018697939,
+    "n_issues": 7.0
+  },
+  "drift_window": [
+    "2010-11-19 22:00:00",
+    "2010-11-26 21:00:00"
+  ],
+  "psi": {
+    "Global_active_power": 0.760775908941218,
+    "Voltage": 0.13757677381738134,
+    "Global_intensity": 0.7840717023473556,
+    "Sub_metering_1": 0.01367993906924422,
+    "Sub_metering_2": 0.33422352911272196,
+    "Sub_metering_3": 0.459555384907119,
+    "hour_sin": 4.7723318765042996e-08,
+    "hour_cos": 5.453963087057824e-08,
+    "dow_sin": 1.9177856299449702e-06,
+    "dow_cos": 2.828584501331133e-07
+  },
+  "alerts": [
+    {
+      "kind": "drift",
+      "level": "alert",
+      "feature": "Global_intensity",
+      "psi": 0.7840717023473556
+    },
+    {
+      "kind": "drift",
+      "level": "alert",
+      "feature": "Global_active_power",
+      "psi": 0.760775908941218
+    },
+    {
+      "kind": "drift",
+      "level": "alert",
+      "feature": "Sub_metering_3",
+      "psi": 0.459555384907119
+    },
+    {
+      "kind": "drift",
+      "level": "alert",
+      "feature": "Sub_metering_2",
+      "psi": 0.33422352911272196
+    },
+    {
+      "kind": "drift",
+      "level": "warning",
+      "feature": "Voltage",
+      "psi": 0.13757677381738134
+    }
+  ],
+  "note": "Alerts are informational; no automatic retraining."
+}

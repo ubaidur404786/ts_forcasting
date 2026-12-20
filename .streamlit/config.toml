@@ -1,10 +1,10 @@
-# Streamlit theme for the EvidenceCast dashboard (dark "instrument panel" look).
+# Streamlit theme for the EvidenceCast dashboard (light-blue, Google/Material-style look).
 [theme]
-base = "dark"
-primaryColor = "#F5A524"
-backgroundColor = "#0B0F17"
-secondaryBackgroundColor = "#121826"
-textColor = "#E6E9F0"
+base = "light"
+primaryColor = "#1A73E8"
+backgroundColor = "#F6F9FE"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#202124"
 font = "sans serif"
 
 [client]

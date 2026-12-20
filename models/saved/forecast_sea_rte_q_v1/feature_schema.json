@@ -1,0 +1,28 @@
+{
+  "features": [
+    "consommation",
+    "temperature_2m",
+    "nucleaire",
+    "eolien",
+    "solaire",
+    "hydraulique",
+    "gaz",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos"
+  ],
+  "scaled_features": [
+    "consommation",
+    "temperature_2m",
+    "nucleaire",
+    "eolien",
+    "solaire",
+    "hydraulique",
+    "gaz"
+  ],
+  "target": "consommation",
+  "target_index": 0,
+  "lookback": 168,
+  "horizon": 24
+}

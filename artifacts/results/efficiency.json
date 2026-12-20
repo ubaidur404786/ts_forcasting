@@ -1,0 +1,287 @@
+{
+  "created": "2026-12-20T17:51:47",
+  "env": {
+    "python": "3.11.9",
+    "torch": "2.14.1+cu126",
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_threads": 8,
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
+  },
+  "settings": {
+    "batch_sizes": [
+      1,
+      8
+    ],
+    "warmup": 5,
+    "repeats": 50,
+    "fp16_on_gpu": true
+  },
+  "note": "Measured on this machine with random inputs; timings vary run to run.",
+  "results": [
+    {
+      "bundle": "dlinear_rte_v1",
+      "model": "dlinear",
+      "lookback": 168,
+      "channels": 11,
+      "horizon": 24,
+      "params": 8112,
+      "weights_mb": 0.033,
+      "latency": {
+        "cpu": {
+          "batch_1": {
+            "median_ms": 0.328,
+            "p90_ms": 0.588
+          },
+          "batch_8": {
+            "median_ms": 0.389,
+            "p90_ms": 0.63
+          }
+        },
+        "cuda": {
+          "batch_1": {
+            "median_ms": 1.295,
+            "p90_ms": 2.083,
+            "peak_mem_mb": 8.18
+          },
+          "batch_8": {
+            "median_ms": 1.586,
+            "p90_ms": 2.717,
+            "peak_mem_mb": 8.25
+          }
+        }
+      }
+    },
+    {
+      "bundle": "dlinear_v1",
+      "model": "dlinear",
+      "lookback": 168,
+      "channels": 10,
+      "horizon": 24,
+      "params": 8112,
+      "weights_mb": 0.033,
+      "latency": {
+        "cpu": {
+          "batch_1": {
+            "median_ms": 0.348,
+            "p90_ms": 0.859
+          },
+          "batch_8": {
+            "median_ms": 0.857,
+            "p90_ms": 1.225
+          }
+        },
+        "cuda": {
+          "batch_1": {
+            "median_ms": 1.387,
+            "p90_ms": 1.935,
+            "peak_mem_mb": 8.18
+          },
+          "batch_8": {
+            "median_ms": 1.221,
+            "p90_ms": 1.4,
+            "peak_mem_mb": 8.24
+          }
+        }
+      }
+    },
+    {
+      "bundle": "forecast_sea_q_v1",
+      "model": "forecast_sea",
+      "lookback": 168,
+      "channels": 10,
+      "horizon": 24,
+      "params": 142416,
+      "weights_mb": 0.558,
+      "latency": {
+        "cpu": {
+          "batch_1": {
+            "median_ms": 8.175,
+            "p90_ms": 10.837
+          },
+          "batch_8": {
+            "median_ms": 17.85,
+            "p90_ms": 24.651
+          }
+        },
+        "cuda": {
+          "batch_1": {
+            "median_ms": 10.602,
+            "p90_ms": 14.497,
+            "peak_mem_mb": 9.14
+          },
+          "batch_8": {
+            "median_ms": 11.84,
+            "p90_ms": 16.101,
+            "peak_mem_mb": 10.28
+          }
+        }
+      }
+    },
+    {
+      "bundle": "forecast_sea_rte_q_v1",
+      "model": "forecast_sea",
+      "lookback": 168,
+      "channels": 11,
+      "horizon": 24,
+      "params": 142608,
+      "weights_mb": 0.559,
+      "latency": {
+        "cpu": {
+          "batch_1": {
+            "median_ms": 6.004,
+            "p90_ms": 9.535
+          },
+          "batch_8": {
+            "median_ms": 11.452,
+            "p90_ms": 15.402
+          }
+        },
+        "cuda": {
+          "batch_1": {
+            "median_ms": 11.466,
+            "p90_ms": 15.226,
+            "peak_mem_mb": 9.15
+          },
+          "batch_8": {
+            "median_ms": 11.051,
+            "p90_ms": 15.739,
+            "peak_mem_mb": 10.41
+          }
+        }
+      }
+    },
+    {
+      "bundle": "forecast_sea_rte_v1",
+      "model": "forecast_sea",
+      "lookback": 168,
+      "channels": 11,
+      "horizon": 24,
+      "params": 134960,
+      "weights_mb": 0.527,
+      "latency": {
+        "cpu": {
+          "batch_1": {
+            "median_ms": 6.147,
+            "p90_ms": 8.3
+          },
+          "batch_8": {
+            "median_ms": 9.242,
+            "p90_ms": 12.599
+          }
+        },
+        "cuda": {
+          "batch_1": {
+            "median_ms": 8.543,
+            "p90_ms": 12.458,
+            "peak_mem_mb": 9.11
+          },
+          "batch_8": {
+            "median_ms": 9.647,
+            "p90_ms": 12.507,
+            "peak_mem_mb": 10.37
+          }
+        }
+      }
+    },
+    {
+      "bundle": "forecast_sea_v1",
+      "model": "forecast_sea",
+      "lookback": 168,
+      "channels": 10,
+      "horizon": 24,
+      "params": 134896,
+      "weights_mb": 0.527,
+      "latency": {
+        "cpu": {
+          "batch_1": {
+            "median_ms": 7.464,
+            "p90_ms": 11.061
+          },
+          "batch_8": {
+            "median_ms": 9.921,
+            "p90_ms": 14.007
+          }
+        },
+        "cuda": {
+          "batch_1": {
+            "median_ms": 7.031,
+            "p90_ms": 7.776,
+            "peak_mem_mb": 9.09
+          },
+          "batch_8": {
+            "median_ms": 6.505,
+            "p90_ms": 8.478,
+            "peak_mem_mb": 10.23
+          }
+        }
+      }
+    },
+    {
+      "bundle": "tcn_rte_v1",
+      "model": "tcn",
+      "lookback": 168,
+      "channels": 11,
+      "horizon": 24,
+      "params": 140376,
+      "weights_mb": 0.544,
+      "latency": {
+        "cpu": {
+          "batch_1": {
+            "median_ms": 7.137,
+            "p90_ms": 10.464
+          },
+          "batch_8": {
+            "median_ms": 11.113,
+            "p90_ms": 12.418
+          }
+        },
+        "cuda": {
+          "batch_1": {
+            "median_ms": 5.871,
+            "p90_ms": 8.098,
+            "peak_mem_mb": 9.14
+          },
+          "batch_8": {
+            "median_ms": 6.613,
+            "p90_ms": 10.076,
+            "peak_mem_mb": 10.13
+          }
+        }
+      }
+    },
+    {
+      "bundle": "tcn_v1",
+      "model": "tcn",
+      "lookback": 168,
+      "channels": 10,
+      "horizon": 24,
+      "params": 140120,
+      "weights_mb": 0.543,
+      "latency": {
+        "cpu": {
+          "batch_1": {
+            "median_ms": 6.708,
+            "p90_ms": 8.436
+          },
+          "batch_8": {
+            "median_ms": 11.404,
+            "p90_ms": 12.967
+          }
+        },
+        "cuda": {
+          "batch_1": {
+            "median_ms": 5.704,
+            "p90_ms": 8.529,
+            "peak_mem_mb": 9.14
+          },
+          "batch_8": {
+            "median_ms": 5.889,
+            "p90_ms": 8.919,
+            "peak_mem_mb": 10.12
+          }
+        }
+      }
+    }
+  ]
+}

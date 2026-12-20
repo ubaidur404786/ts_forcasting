@@ -15,7 +15,7 @@ fr = ms.forecast_frame(p, df, end)
 ev = ms.predict_window(end)["evidence"]  # [H, C, M] kW
 
 ui.hero("Step 1 · Forecast", "What happens in the next 24 hours?",
-        f"Starting {df.index[end]:%A %d %B %Y, %H:%M}. The amber line is the model's forecast; "
+        f"Starting {df.index[end]:%A %d %B %Y, %H:%M}. The blue line is the model's forecast; "
         "the white line is what actually happened (kept aside for checking).")
 
 err = (fr["actual_kw"] - fr["forecast_kw"]).abs().mean()
@@ -34,7 +34,7 @@ fig.add_scatter(x=fr["time"], y=fr["baseline_kw"], name="baseline", line=dict(co
 fig.add_scatter(x=fr["time"], y=fr["forecast_kw"], name="forecast", fill="tonexty",
                 fillcolor="rgba(245,165,36,.14)", line=dict(color=ui.FORECAST, width=3))
 fig.add_scatter(x=fr["time"], y=fr["actual_kw"], name="actual", line=dict(color=ui.ACTUAL, width=2))
-fig.add_vrect(x0=fr["time"].iloc[0], x1=fr["time"].iloc[-1], fillcolor="#F5A524", opacity=.04, line_width=0)
+fig.add_vrect(x0=fr["time"].iloc[0], x1=fr["time"].iloc[-1], fillcolor="#1A73E8", opacity=.04, line_width=0)
 fig.update_layout(height=430, yaxis_title="kW", hovermode="x unified",
                   xaxis=dict(rangeslider=dict(visible=True, thickness=.06),
                              range=[df.index[end - 72], fr["time"].iloc[-1]]))  # open on last 3 days + forecast
@@ -50,7 +50,7 @@ labels = ["baseline"] + [ms.label(names[c]) for c in order] + ["forecast"]
 vals = [fr["baseline_kw"].iloc[h]] + list(by_ch[order]) + [fr["forecast_kw"].iloc[h]]
 wf = go.Figure(go.Waterfall(x=labels, y=vals, measure=["absolute"] + ["relative"] * len(order) + ["total"],
                             increasing=dict(marker_color=ui.UP), decreasing=dict(marker_color=ui.DOWN),
-                            totals=dict(marker_color="#5B6B88"), connector=dict(line=dict(color="#2A3448")),
+                            totals=dict(marker_color="#80868B"), connector=dict(line=dict(color="#C9D5E6")),
                             text=[f"{v:+.3f}" if 0 < i < len(vals) - 1 else f"{v:.3f}" for i, v in enumerate(vals)],
                             textposition="outside"))
 wf.update_layout(height=420, yaxis_title="kW", showlegend=False)

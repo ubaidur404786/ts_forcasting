@@ -1,0 +1,16 @@
+{
+  "model": "lightgbm",
+  "split": "test",
+  "n_test_windows": 4576,
+  "units": "kW",
+  "lookback": 168,
+  "horizon": 24,
+  "results": {
+    "lightgbm_direct": {
+      "mae": 0.4180146304891085,
+      "rmse": 0.570769490859861,
+      "mase": 0.6311526752674576,
+      "smape": 45.17444048073099
+    }
+  }
+}

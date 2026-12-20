@@ -1,0 +1,115 @@
+{
+  "name": "force_rte",
+  "bundle": "models/saved/forecast_sea_rte_v1",
+  "created": "2026-12-20T15:51:09.613772+00:00",
+  "label": "counterfactual sensitivity (model response to input replacement), not a physical cause",
+  "settings": {
+    "n_windows": 30,
+    "replace_last": 24,
+    "strategies": [
+      "mean",
+      "median",
+      "rolling",
+      "seasonal"
+    ],
+    "period": 24,
+    "rolling": 24,
+    "clip_to_train_range": true,
+    "top_k": 5
+  },
+  "n_windows": 30,
+  "sensitivity_kw": {
+    "mean": {
+      "consommation": 7568.4271,
+      "temperature_2m": 315.8656,
+      "nucleaire": 85.4464,
+      "eolien": 81.0194,
+      "solaire": 348.0461,
+      "hydraulique": 397.1958,
+      "gaz": 266.3483,
+      "hour_sin": 115.7715,
+      "hour_cos": 158.3669,
+      "dow_sin": 941.668,
+      "dow_cos": 460.6879
+    },
+    "median": {
+      "consommation": 4664.8916,
+      "temperature_2m": 267.8693,
+      "nucleaire": 70.836,
+      "eolien": 79.5418,
+      "solaire": 310.2595,
+      "hydraulique": 287.2788,
+      "gaz": 108.8846,
+      "hour_sin": 115.7715,
+      "hour_cos": 158.3669,
+      "dow_sin": 988.9573,
+      "dow_cos": 394.9793
+    },
+    "rolling": {
+      "consommation": 3933.3395,
+      "temperature_2m": 264.936,
+      "nucleaire": 66.091,
+      "eolien": 80.6614,
+      "solaire": 313.6142,
+      "hydraulique": 289.1251,
+      "gaz": 84.9856,
+      "hour_sin": 115.7715,
+      "hour_cos": 158.3669,
+      "dow_sin": 162.5068,
+      "dow_cos": 405.9264
+    },
+    "seasonal": {
+      "consommation": 1839.1433,
+      "temperature_2m": 196.4485,
+      "nucleaire": 71.4019,
+      "eolien": 93.6329,
+      "solaire": 60.4867,
+      "hydraulique": 143.929,
+      "gaz": 93.2594,
+      "hour_sin": 0.4393,
+      "hour_cos": 0.2986,
+      "dow_sin": 371.8465,
+      "dow_cos": 364.9008
+    }
+  },
+  "n_clipped": {
+    "mean": 0,
+    "median": 0,
+    "rolling": 0,
+    "seasonal": 6
+  },
+  "top5_overlap": {
+    "mean|median": 1.0,
+    "mean|rolling": 0.8,
+    "mean|seasonal": 0.8,
+    "median|rolling": 0.8,
+    "median|seasonal": 0.8,
+    "rolling|seasonal": 0.8
+  },
+  "spearman": {
+    "mean": {
+      "mean": 1.0,
+      "median": 0.955,
+      "rolling": 0.864,
+      "seasonal": 0.727
+    },
+    "median": {
+      "mean": 0.955,
+      "median": 1.0,
+      "rolling": 0.909,
+      "seasonal": 0.645
+    },
+    "rolling": {
+      "mean": 0.864,
+      "median": 0.909,
+      "rolling": 1.0,
+      "seasonal": 0.527
+    },
+    "seasonal": {
+      "mean": 0.727,
+      "median": 0.645,
+      "rolling": 0.527,
+      "seasonal": 1.0
+    }
+  }
+}

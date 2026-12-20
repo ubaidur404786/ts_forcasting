@@ -1,0 +1,33 @@
+{
+  "dataset_config": "configs/datasets/uci_household.yaml",
+  "training_config": "configs/training/default.yaml",
+  "model": {
+    "name": "forecast_sea",
+    "d_model": 64,
+    "n_heads": 4,
+    "encoder_layers": 2,
+    "ff_dim": 128,
+    "dropout": 0.1,
+    "patch_length": 24,
+    "patch_stride": 12,
+    "sea_conv_kernels": [
+      3,
+      5,
+      7
+    ],
+    "use_sea_features": true,
+    "mil": {
+      "top_k": null,
+      "baseline": "last_value"
+    },
+    "quantiles": null
+  },
+  "forecast": {
+    "lookback": 168,
+    "horizon": 24
+  },
+  "output": {
+    "save_dir": "models/saved/forecast_sea_v1",
+    "checkpoint_dir": "models/checkpoints/forecast_sea_v1"
+  }
+}

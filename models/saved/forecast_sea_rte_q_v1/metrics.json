@@ -1,0 +1,22 @@
+{
+  "split": "test",
+  "units": "MW",
+  "n_windows": 2605,
+  "smoke": false,
+  "mae": 1187.7412121070215,
+  "rmse": 1754.3131463475067,
+  "mase": 0.44161984605360727,
+  "smape": 2.2837188178722276,
+  "quantiles": [
+    0.1,
+    0.5,
+    0.9
+  ],
+  "interval_metrics": {
+    "interval": "P10-P90",
+    "nominal_coverage": 0.8,
+    "coverage": 0.752847088931542,
+    "mean_width": 3369.192086189633,
+    "pinball": 399.44831559776
+  }
+}

@@ -1,0 +1,308 @@
+[
+  {
+    "name": "dlinear_rte_v1",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/dlinear_rte_v1",
+    "complete": true,
+    "smoke": false,
+    "metrics": {
+      "split": "test",
+      "units": "MW",
+      "n_windows": 2605,
+      "smoke": false,
+      "mae": 1465.034118027602,
+      "rmse": 2107.0906920034986,
+      "mase": 0.5447214722126986,
+      "smape": 2.8496456410128594
+    },
+    "dataset": "force_rte",
+    "weights_modified": "2026-12-20T15:44:00"
+  },
+  {
+    "name": "dlinear_rte_v1_smoke",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/dlinear_rte_v1_smoke",
+    "complete": true,
+    "smoke": true,
+    "metrics": {
+      "split": "test",
+      "units": "MW",
+      "n_windows": 40,
+      "smoke": true,
+      "mae": 7895.802387702073,
+      "rmse": 9983.745013510868,
+      "mase": 2.93577674949996,
+      "smape": 16.582238059723444
+    },
+    "dataset": "force_rte",
+    "weights_modified": "2026-12-20T15:17:13"
+  },
+  {
+    "name": "dlinear_v1",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/dlinear_v1",
+    "complete": true,
+    "smoke": false,
+    "metrics": {
+      "split": "test",
+      "units": "kW",
+      "n_windows": 4576,
+      "smoke": false,
+      "mae": 0.43673241507355487,
+      "rmse": 0.591958981551579,
+      "mase": 0.6594143172146073,
+      "smape": 47.512975845137134
+    },
+    "dataset": "uci_household",
+    "weights_modified": "2026-12-20T15:28:17"
+  },
+  {
+    "name": "dlinear_v1_smoke",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/dlinear_v1_smoke",
+    "complete": true,
+    "smoke": true,
+    "metrics": {
+      "split": "test",
+      "units": "kW",
+      "n_windows": 40,
+      "smoke": true,
+      "mae": 0.7355377263586538,
+      "rmse": 0.8504115553914174,
+      "mase": 1.1105750131477834,
+      "smape": 76.8803048770502
+    },
+    "dataset": "uci_household",
+    "weights_modified": "2026-12-20T15:16:07"
+  },
+  {
+    "name": "forecast_sea_q_v1",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/forecast_sea_q_v1",
+    "complete": true,
+    "smoke": false,
+    "metrics": {
+      "split": "test",
+      "units": "kW",
+      "n_windows": 4576,
+      "smoke": false,
+      "mae": 0.41591880687367166,
+      "rmse": 0.6021238754982293,
+      "mase": 0.6279882293718105,
+      "smape": 44.50027323715699,
+      "quantiles": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "interval_metrics": {
+        "interval": "P10-P90",
+        "nominal_coverage": 0.8,
+        "coverage": 0.7850743006993007,
+        "mean_width": 1.292922609178257,
+        "pinball": 0.1327754160098231
+      }
+    },
+    "dataset": "uci_household",
+    "weights_modified": "2026-12-20T13:48:24"
+  },
+  {
+    "name": "forecast_sea_q_v1_smoke",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/forecast_sea_q_v1_smoke",
+    "complete": true,
+    "smoke": true,
+    "metrics": {
+      "split": "test",
+      "units": "kW",
+      "n_windows": 40,
+      "smoke": true,
+      "mae": 0.7915325015072973,
+      "rmse": 1.0687377490924879,
+      "mase": 1.1951205040429564,
+      "smape": 71.94413015961833,
+      "quantiles": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "interval_metrics": {
+        "interval": "P10-P90",
+        "nominal_coverage": 0.8,
+        "coverage": 0.6958333333333333,
+        "mean_width": 2.3969652212148893,
+        "pinball": 0.2693836848329964
+      }
+    },
+    "dataset": "uci_household",
+    "weights_modified": "2026-12-20T12:54:54"
+  },
+  {
+    "name": "forecast_sea_rte_q_v1",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/forecast_sea_rte_q_v1",
+    "complete": true,
+    "smoke": false,
+    "metrics": {
+      "split": "test",
+      "units": "MW",
+      "n_windows": 2605,
+      "smoke": false,
+      "mae": 1187.7412121070215,
+      "rmse": 1754.3131463475067,
+      "mase": 0.44161984605360727,
+      "smape": 2.2837188178722276,
+      "quantiles": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "interval_metrics": {
+        "interval": "P10-P90",
+        "nominal_coverage": 0.8,
+        "coverage": 0.752847088931542,
+        "mean_width": 3369.192086189633,
+        "pinball": 399.44831559776
+      }
+    },
+    "dataset": "force_rte",
+    "weights_modified": "2026-12-20T14:48:31"
+  },
+  {
+    "name": "forecast_sea_rte_v1",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/forecast_sea_rte_v1",
+    "complete": true,
+    "smoke": false,
+    "metrics": {
+      "split": "test",
+      "units": "MW",
+      "n_windows": 2605,
+      "smoke": false,
+      "mae": 1342.3754899345283,
+      "rmse": 1898.4467487927113,
+      "mase": 0.49911517018035906,
+      "smape": 2.6081164057624355
+    },
+    "dataset": "force_rte",
+    "weights_modified": "2026-12-20T02:44:47"
+  },
+  {
+    "name": "forecast_sea_rte_v1_smoke",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/forecast_sea_rte_v1_smoke",
+    "complete": true,
+    "smoke": true,
+    "metrics": {
+      "split": "test",
+      "units": "MW",
+      "n_windows": 40,
+      "smoke": true,
+      "mae": 6164.882637350859,
+      "rmse": 7615.920346490802,
+      "mase": 2.29219504509382,
+      "smape": 14.474334623927327
+    },
+    "dataset": "force_rte",
+    "weights_modified": "2026-12-20T02:25:18"
+  },
+  {
+    "name": "forecast_sea_v1",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/forecast_sea_v1",
+    "complete": true,
+    "smoke": false,
+    "metrics": {
+      "split": "test",
+      "units": "kW",
+      "n_windows": 4576,
+      "smoke": false,
+      "mae": 0.4391385854213515,
+      "rmse": 0.5939106715182754,
+      "mase": 0.6630473499876088,
+      "smape": 48.23509879556451
+    },
+    "dataset": "uci_household",
+    "weights_modified": "2026-12-20T01:44:27"
+  },
+  {
+    "name": "forecast_sea_v1_smoke",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/forecast_sea_v1_smoke",
+    "complete": true,
+    "smoke": true,
+    "metrics": {
+      "split": "test",
+      "units": "kW",
+      "n_windows": 40,
+      "smoke": true,
+      "mae": 0.8328995644547522,
+      "rmse": 1.0471619995835548,
+      "mase": 1.2575798787703294,
+      "smape": 113.9420591179239
+    },
+    "dataset": "uci_household",
+    "weights_modified": "2026-12-20T00:58:17"
+  },
+  {
+    "name": "tcn_rte_v1",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/tcn_rte_v1",
+    "complete": true,
+    "smoke": false,
+    "metrics": {
+      "split": "test",
+      "units": "MW",
+      "n_windows": 2605,
+      "smoke": false,
+      "mae": 1815.8824734964392,
+      "rmse": 2414.460515484038,
+      "mase": 0.6751721083874314,
+      "smape": 3.5843697782898953
+    },
+    "dataset": "force_rte",
+    "weights_modified": "2026-12-20T15:52:37"
+  },
+  {
+    "name": "tcn_rte_v1_smoke",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/tcn_rte_v1_smoke",
+    "complete": true,
+    "smoke": true,
+    "metrics": {
+      "split": "test",
+      "units": "MW",
+      "n_windows": 40,
+      "smoke": true,
+      "mae": 8304.218669477965,
+      "rmse": 10063.200664169988,
+      "mase": 3.0876319967921657,
+      "smape": 17.500525942037317
+    },
+    "dataset": "force_rte",
+    "weights_modified": "2026-12-20T15:17:44"
+  },
+  {
+    "name": "tcn_v1",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/tcn_v1",
+    "complete": true,
+    "smoke": false,
+    "metrics": {
+      "split": "test",
+      "units": "kW",
+      "n_windows": 4576,
+      "smoke": false,
+      "mae": 0.4277900411703557,
+      "rmse": 0.5792538421179162,
+      "mase": 0.64591238976857,
+      "smape": 46.26139509357107
+    },
+    "dataset": "uci_household",
+    "weights_modified": "2026-12-20T15:40:03"
+  },
+  {
+    "name": "tcn_v1_smoke",
+    "path": "D:/Documents/portfolio_projects/ts_forcasting/models/saved/tcn_v1_smoke",
+    "complete": true,
+    "smoke": true,
+    "metrics": {
+      "split": "test",
+      "units": "kW",
+      "n_windows": 40,
+      "smoke": true,
+      "mae": 0.6870463612264295,
+      "rmse": 0.7730035796748154,
+      "mase": 1.0373587843407586,
+      "smape": 73.97215246852579
+    },
+    "dataset": "uci_household",
+    "weights_modified": "2026-12-20T15:18:34"
+  }
+]

@@ -1,0 +1,73 @@
+{
+  "mode": "replay of held-out test split (not live traffic)",
+  "bundle": "models/saved/forecast_sea_rte_v1",
+  "n_issues": 109,
+  "test_mae": 1342.3754899345283,
+  "latest_rolling": {
+    "mae": 1580.569279416719,
+    "rmse": 3298.560008690019,
+    "n_issues": 7.0
+  },
+  "drift_window": [
+    "2023-12-25 01:00:00+01:00",
+    "2024-01-01 00:00:00+01:00"
+  ],
+  "psi": {
+    "consommation": 3.238960083131797,
+    "temperature_2m": 5.128846478566848,
+    "nucleaire": 3.8560724599002802,
+    "eolien": 3.451423580216009,
+    "solaire": 1.3643762370049097,
+    "hydraulique": 3.4263044630168613,
+    "gaz": 7.630963814777906,
+    "hour_sin": 1.195276067405044e-07,
+    "hour_cos": 1.328571958407814e-07,
+    "dow_sin": 9.30164797238998e-08,
+    "dow_cos": 3.877038907306136e-08
+  },
+  "alerts": [
+    {
+      "kind": "drift",
+      "level": "alert",
+      "feature": "gaz",
+      "psi": 7.630963814777906
+    },
+    {
+      "kind": "drift",
+      "level": "alert",
+      "feature": "temperature_2m",
+      "psi": 5.128846478566848
+    },
+    {
+      "kind": "drift",
+      "level": "alert",
+      "feature": "nucleaire",
+      "psi": 3.8560724599002802
+    },
+    {
+      "kind": "drift",
+      "level": "alert",
+      "feature": "eolien",
+      "psi": 3.451423580216009
+    },
+    {
+      "kind": "drift",
+      "level": "alert",
+      "feature": "hydraulique",
+      "psi": 3.4263044630168613
+    },
+    {
+      "kind": "drift",
+      "level": "alert",
+      "feature": "consommation",
+      "psi": 3.238960083131797
+    },
+    {
+      "kind": "drift",
+      "level": "alert",
+      "feature": "solaire",
+      "psi": 1.3643762370049097
+    }
+  ],
+  "note": "Alerts are informational; no automatic retraining."
+}

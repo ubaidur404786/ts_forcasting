@@ -1,0 +1,111 @@
+{
+  "name": "uci_household",
+  "bundle": "models/saved/forecast_sea_v1",
+  "created": "2026-12-20T15:50:10.413273+00:00",
+  "label": "counterfactual sensitivity (model response to input replacement), not a physical cause",
+  "settings": {
+    "n_windows": 30,
+    "replace_last": 24,
+    "strategies": [
+      "mean",
+      "median",
+      "rolling",
+      "seasonal"
+    ],
+    "period": 24,
+    "rolling": 24,
+    "clip_to_train_range": true,
+    "top_k": 5
+  },
+  "n_windows": 26,
+  "sensitivity_kw": {
+    "mean": {
+      "Global_active_power": 0.3892,
+      "Voltage": 0.0006,
+      "Global_intensity": 0.2346,
+      "Sub_metering_1": 0.0073,
+      "Sub_metering_2": 0.0137,
+      "Sub_metering_3": 0.0593,
+      "hour_sin": 0.0506,
+      "hour_cos": 0.0403,
+      "dow_sin": 0.0332,
+      "dow_cos": 0.0639
+    },
+    "median": {
+      "Global_active_power": 0.3052,
+      "Voltage": 0.0006,
+      "Global_intensity": 0.2024,
+      "Sub_metering_1": 0.0067,
+      "Sub_metering_2": 0.0117,
+      "Sub_metering_3": 0.0564,
+      "hour_sin": 0.0506,
+      "hour_cos": 0.0403,
+      "dow_sin": 0.0382,
+      "dow_cos": 0.0816
+    },
+    "rolling": {
+      "Global_active_power": 0.2705,
+      "Voltage": 0.0007,
+      "Global_intensity": 0.1733,
+      "Sub_metering_1": 0.0065,
+      "Sub_metering_2": 0.0128,
+      "Sub_metering_3": 0.0509,
+      "hour_sin": 0.0506,
+      "hour_cos": 0.0403,
+      "dow_sin": 0.0241,
+      "dow_cos": 0.0621
+    },
+    "seasonal": {
+      "Global_active_power": 0.3686,
+      "Voltage": 0.0007,
+      "Global_intensity": 0.2297,
+      "Sub_metering_1": 0.0075,
+      "Sub_metering_2": 0.012,
+      "Sub_metering_3": 0.0704,
+      "hour_sin": 0.0,
+      "hour_cos": 0.0,
+      "dow_sin": 0.0223,
+      "dow_cos": 0.0555
+    }
+  },
+  "n_clipped": {
+    "mean": 0,
+    "median": 0,
+    "rolling": 0,
+    "seasonal": 1
+  },
+  "top5_overlap": {
+    "mean|median": 1.0,
+    "mean|rolling": 1.0,
+    "mean|seasonal": 0.8,
+    "median|rolling": 1.0,
+    "median|seasonal": 0.8,
+    "rolling|seasonal": 0.8
+  },
+  "spearman": {
+    "mean": {
+      "mean": 1.0,
+      "median": 1.0,
+      "rolling": 1.0,
+      "seasonal": 0.693
+    },
+    "median": {
+      "mean": 1.0,
+      "median": 1.0,
+      "rolling": 1.0,
+      "seasonal": 0.693
+    },
+    "rolling": {
+      "mean": 1.0,
+      "median": 1.0,
+      "rolling": 1.0,
+      "seasonal": 0.693
+    },
+    "seasonal": {
+      "mean": 0.693,
+      "median": 0.693,
+      "rolling": 0.693,
+      "seasonal": 1.0
+    }
+  }
+}

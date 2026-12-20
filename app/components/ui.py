@@ -8,50 +8,66 @@ import plotly.graph_objects as go
 import plotly.io as pio
 import streamlit as st
 
-# Palette: amber = evidence pushing the forecast UP, teal = pushing it DOWN.
-UP, DOWN, INK, MUTED = "#F5A524", "#2DD4BF", "#E6E9F0", "#8A93A6"
-FORECAST, ACTUAL, BASE, HIST = "#F5A524", "#E6E9F0", "#7C8AA5", "#3B4558"
+# Palette (Google/Material light): orange = evidence pushing the forecast UP, cyan = pushing it DOWN.
+UP, DOWN, INK, MUTED = "#E8710A", "#12A4B6", "#202124", "#5F6368"
+FORECAST, ACTUAL, BASE, HIST = "#1A73E8", "#202124", "#80868B", "#C3CDDB"
+GRID, LINE, SURFACE, ALERT, ALT = "#E3E9F3", "#C9D5E6", "#FFFFFF", "#D93025", "#7B61FF"
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap');
-html, body, [class*="css"], .stMarkdown { font-family: 'Space Grotesk', sans-serif; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;600&display=swap');
+html, body, [class*="css"], .stMarkdown { font-family: 'Inter', 'Roboto', sans-serif; }
+.stApp { background: linear-gradient(180deg, #EAF2FE 0%, #F6F9FE 320px, #F6F9FE 100%); }
 .block-container { padding-top: 2rem; max-width: 1280px; }
-h1, h2, h3 { letter-spacing: -0.02em; }
-[data-testid="stSidebar"] { background: linear-gradient(180deg,#0E1420 0%,#0B0F17 100%);
-  border-right: 1px solid #1E2636; }
-.ec-hero { position: relative; padding: 2.2rem 2.4rem; border-radius: 20px; overflow: hidden;
-  background: radial-gradient(1200px 300px at 0% 0%, rgba(245,165,36,.18), transparent 60%),
-              radial-gradient(900px 300px at 100% 100%, rgba(45,212,191,.14), transparent 60%),
-              #101623; border: 1px solid #1E2636; margin-bottom: 1.4rem; }
-.ec-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: .75rem; letter-spacing: .18em;
-  text-transform: uppercase; color: #F5A524; }
-.ec-hero h1 { font-size: 2.6rem; margin: .35rem 0 .5rem 0; line-height: 1.08; }
-.ec-hero p { color: #AEB6C6; font-size: 1.05rem; max-width: 760px; margin: 0; }
-.ec-card { background: #111827; border: 1px solid #1E2636; border-radius: 16px; padding: 1.1rem 1.2rem;
-  height: 100%; transition: border-color .2s, transform .2s; }
-.ec-card:hover { border-color: #F5A52466; transform: translateY(-2px); }
-.ec-kpi-label { font-size: .78rem; color: #8A93A6; text-transform: uppercase; letter-spacing: .08em; }
-.ec-kpi-value { font-family: 'JetBrains Mono', monospace; font-size: 1.85rem; font-weight: 600;
-  color: #E6E9F0; margin-top: .2rem; }
-.ec-kpi-sub { font-size: .82rem; color: #8A93A6; margin-top: .15rem; }
-.ec-step { font-family: 'JetBrains Mono', monospace; color: #F5A524; font-size: .8rem; }
+h1, h2, h3, h4 { letter-spacing: -0.015em; color: #202124; }
+[data-testid="stSidebar"] { background: linear-gradient(180deg, #FFFFFF 0%, #F1F6FE 100%);
+  border-right: 1px solid #E3E9F3; }
+[data-testid="stSidebarNav"] a[aria-current="page"] { background: #E8F0FE; border-radius: 0 999px 999px 0; }
+[data-testid="stSidebarNav"] a[aria-current="page"] span { color: #1967D2; font-weight: 600; }
+.ec-hero { position: relative; padding: 2.3rem 2.5rem; border-radius: 24px; overflow: hidden;
+  background: linear-gradient(120deg, #1A73E8 0%, #2B8CF0 45%, #4FC3F7 100%);
+  box-shadow: 0 10px 30px rgba(26,115,232,.22); margin-bottom: 1.5rem; color: #FFFFFF; }
+.ec-hero:after { content: ""; position: absolute; right: -80px; top: -80px; width: 320px; height: 320px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.28), transparent 70%); }
+.ec-hero .ec-eyebrow { color: #D2E3FC; }
+.ec-hero h1 { font-size: 2.5rem; margin: .35rem 0 .5rem 0; line-height: 1.1; color: #FFFFFF; }
+.ec-hero h1 span[style] { color: #FFFFFF !important; text-decoration: underline; text-decoration-color: #FDD663;
+  text-decoration-thickness: 4px; text-underline-offset: 6px; }
+.ec-hero p { color: #E8F0FE; font-size: 1.05rem; max-width: 760px; margin: 0; }
+.ec-eyebrow { font-family: 'Roboto Mono', monospace; font-size: .74rem; letter-spacing: .16em;
+  text-transform: uppercase; color: #1A73E8; font-weight: 600; }
+.ec-card { background: #FFFFFF; border: 1px solid #E3E9F3; border-radius: 16px; padding: 1.1rem 1.25rem;
+  height: 100%; box-shadow: 0 1px 2px rgba(60,64,67,.08), 0 2px 8px rgba(60,64,67,.06);
+  transition: box-shadow .2s, transform .2s; }
+.ec-card:hover { box-shadow: 0 6px 18px rgba(26,115,232,.16); transform: translateY(-2px); }
+.ec-kpi-label { font-size: .76rem; color: #5F6368; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+.ec-kpi-value { font-size: 1.9rem; font-weight: 700; margin-top: .2rem;
+  background: linear-gradient(90deg, #1A73E8, #12A4B6); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; }
+.ec-kpi-sub { font-size: .82rem; color: #5F6368; margin-top: .15rem; }
+.ec-step { font-family: 'Roboto Mono', monospace; color: #1A73E8; font-size: .78rem; font-weight: 600; }
 .ec-card h4 { margin: .3rem 0 .4rem 0; }
-.ec-card p { color: #AEB6C6; font-size: .93rem; margin: 0; }
-.ec-eq { font-family: 'JetBrains Mono', monospace; font-size: 1.35rem; display: flex; flex-wrap: wrap;
+.ec-card p { color: #5F6368; font-size: .93rem; margin: 0; }
+.ec-eq { font-family: 'Roboto Mono', monospace; font-size: 1.35rem; display: flex; flex-wrap: wrap;
   gap: .7rem; align-items: center; justify-content: center; padding: 1.2rem; border-radius: 16px;
-  background: #0E1420; border: 1px dashed #2A3448; }
-.ec-eq .t { padding: .45rem .9rem; border-radius: 10px; background: #151D2C; }
-.ec-eq .op { color: #8A93A6; }
-.ec-eq small { display: block; font-size: .7rem; color: #8A93A6; text-align: center; }
-.ec-chip { display: inline-block; padding: .2rem .65rem; border-radius: 999px; font-size: .78rem;
-  border: 1px solid #2A3448; color: #AEB6C6; margin-right: .35rem; }
-.ec-note { border-left: 3px solid #F5A524; background: #141B28; padding: .75rem 1rem;
-  border-radius: 0 12px 12px 0; color: #C9CFDB; font-size: .92rem; margin: .6rem 0 1rem 0; }
-.ec-story { font-size: 1.02rem; line-height: 1.65; color: #C9CFDB; }
-.ec-story b.up { color: #F5A524; } .ec-story b.down { color: #2DD4BF; }
-.ec-sec { font-family: 'JetBrains Mono', monospace; font-size: .75rem; letter-spacing: .16em;
-  text-transform: uppercase; color: #8A93A6; margin: 1.6rem 0 .2rem 0; }
+  background: linear-gradient(90deg, #F1F6FE, #E8F7FA); border: 1px solid #D2E3FC; }
+.ec-eq .t { padding: .45rem .9rem; border-radius: 10px; background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(60,64,67,.12); color: #202124; }
+.ec-eq .op { color: #5F6368; }
+.ec-eq small { display: block; font-size: .7rem; color: #5F6368; text-align: center; }
+.ec-chip { display: inline-block; padding: .2rem .7rem; border-radius: 999px; font-size: .78rem;
+  background: #E8F0FE; color: #1967D2; margin-right: .35rem; }
+.ec-note { border-left: 4px solid #1A73E8; background: #FFFFFF; padding: .8rem 1rem;
+  border-radius: 0 12px 12px 0; color: #3C4043; font-size: .92rem; margin: .6rem 0 1rem 0;
+  box-shadow: 0 1px 3px rgba(60,64,67,.08); }
+.ec-story { font-size: 1.02rem; line-height: 1.65; color: #3C4043; }
+.ec-story b.up { color: #E8710A; } .ec-story b.down { color: #12A4B6; }
+.ec-sec { font-family: 'Roboto Mono', monospace; font-size: .74rem; letter-spacing: .14em;
+  text-transform: uppercase; color: #1A73E8; font-weight: 600; margin: 1.6rem 0 .3rem 0; }
+div[data-testid="stPlotlyChart"], div[data-testid="stDataFrame"] { background: #FFFFFF; border-radius: 16px;
+  border: 1px solid #E3E9F3; padding: .4rem; box-shadow: 0 1px 2px rgba(60,64,67,.06); }
+.stButton > button, .stDownloadButton > button { border-radius: 999px; font-weight: 600; }
+.stButton > button[kind="primary"] { background: linear-gradient(90deg, #1A73E8, #4FC3F7); border: none; }
 </style>
 """
 
@@ -59,12 +75,13 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 def setup() -> None:
     """Inject CSS and register the plotly theme. Call once at the top of each page."""
     st.markdown(CSS, unsafe_allow_html=True)
-    tpl = go.layout.Template(pio.templates["plotly_dark"])
+    tpl = go.layout.Template(pio.templates["plotly_white"])
     tpl.layout.update(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                      font=dict(family="Space Grotesk, sans-serif", color=INK, size=13),
-                      xaxis=dict(gridcolor="#1E2636", zerolinecolor="#2A3448"),
-                      yaxis=dict(gridcolor="#1E2636", zerolinecolor="#2A3448"),
-                      hoverlabel=dict(bgcolor="#111827", bordercolor="#2A3448"),
+                      font=dict(family="Inter, Roboto, sans-serif", color=INK, size=13),
+                      xaxis=dict(gridcolor=GRID, zerolinecolor=LINE),
+                      yaxis=dict(gridcolor=GRID, zerolinecolor=LINE),
+                      hoverlabel=dict(bgcolor=SURFACE, bordercolor=LINE, font_color=INK),
+                      colorway=[FORECAST, UP, DOWN, ALT, "#34A853", "#F9AB00"],
                       legend=dict(orientation="h", y=1.08, x=0, bgcolor="rgba(0,0,0,0)"),
                       margin=dict(l=10, r=10, t=40, b=10))
     pio.templates["evidencecast"] = tpl
@@ -98,7 +115,7 @@ def section(text: str) -> None:
 
 
 def note(text: str) -> None:
-    """Amber side-bar note (caveats, how to read a chart)."""
+    """Blue side-bar note (caveats, how to read a chart)."""
     st.markdown(f'<div class="ec-note">{text}</div>', unsafe_allow_html=True)
 
 
@@ -117,6 +134,6 @@ def sidebar_brand() -> None:
     """Brand block at the top of the sidebar."""
     st.sidebar.markdown(
         '<div style="padding:.2rem 0 1rem 0"><div class="ec-eyebrow">Forecast-SEA</div>'
-        '<div style="font-size:1.5rem;font-weight:700">Evidence<span style="color:#F5A524">'
-        'Cast</span></div><div style="color:#8A93A6;font-size:.85rem">Forecasts that show '
+        '<div style="font-size:1.5rem;font-weight:700">Evidence<span style="color:#1A73E8">'
+        'Cast</span></div><div style="color:#5F6368;font-size:.85rem">Forecasts that show '
         'their working.</div></div>', unsafe_allow_html=True)

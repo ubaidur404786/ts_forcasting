@@ -10,7 +10,7 @@ p, df, m = ms.get_predictor(), ms.get_data(), ms.metrics()
 S = p.schema
 
 ui.hero("Interpretable forecasting · household energy",
-        "Know what's coming — <span style='color:#F5A524'>and why</span>.",
+        "Know what's coming — <span style='color:#E8710A'>and why</span>.",
         f"EvidenceCast predicts the next {S['horizon']} hours of electricity demand and shows its "
         "working: every forecast is a simple baseline plus a set of signed <b>evidence</b> pieces, "
         "each tied to one input signal and one slice of recent history. No hidden reasoning, "
@@ -43,10 +43,10 @@ fig.add_scatter(x=hist.index, y=hist.values, name="recent history", line=dict(co
 fig.add_scatter(x=t, y=out["baseline"], name="baseline", line=dict(color=ui.BASE, dash="dot"))
 fig.add_scatter(x=t, y=out["forecast"], name="forecast = baseline + evidence", fill="tonexty",
                 fillcolor="rgba(245,165,36,.15)", line=dict(color=ui.FORECAST, width=3))
-fig.add_vline(x=df.index[end], line=dict(color="#2A3448", dash="dash"))
+fig.add_vline(x=df.index[end], line=dict(color="#C9D5E6", dash="dash"))
 fig.update_layout(height=320, yaxis_title="kW")
 st.plotly_chart(fig, width="stretch")
-ui.note("The shaded band between the dotted baseline and the amber forecast <b>is</b> the evidence. "
+ui.note("The shaded band between the dotted baseline and the blue forecast <b>is</b> the evidence. "
         "Pages 1–3 break that band apart signal by signal and hour by hour.")
 
 ui.section("Your path through the dashboard")
@@ -54,7 +54,7 @@ c = st.columns(3)
 steps = [("views/forecast.py", "1 · Forecast", "What will demand be over the next 24 h, and how "
           "does it compare with what really happened?"),
          ("views/evidence.py", "2 · Evidence", "Which signals and which past hours drove the "
-          "forecast up (amber) or down (teal)?"),
+          "forecast up (orange) or down (cyan)?"),
          ("views/investigate.py", "3 · Investigate", "Was anything unusual? What happens if we "
           "remove a piece of evidence? Which signals are candidate drivers?")]
 for col, (page, head, body) in zip(c, steps):

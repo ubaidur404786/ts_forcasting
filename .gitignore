@@ -19,3 +19,24 @@ artifacts/**
 
 # Office lock files
 ~$*
+
+# Exception for the free Streamlit Cloud demo: ship only what the dashboard reads (~5 MB).
+# Raw data, smoke models, logs and figures stay local.
+!data/processed/
+!data/processed/*.parquet
+!data/processed/*.joblib
+!models/saved/
+!models/saved/forecast_sea_v1/
+!models/saved/forecast_sea_q_v1/
+!models/saved/forecast_sea_rte_v1/
+!models/saved/forecast_sea_rte_q_v1/
+!models/saved/forecast_sea_v1/*
+!models/saved/forecast_sea_q_v1/*
+!models/saved/forecast_sea_rte_v1/*
+!models/saved/forecast_sea_rte_q_v1/*
+!artifacts/monitoring/
+!artifacts/monitoring/**
+!artifacts/reports/
+!artifacts/reports/**
+!artifacts/results/
+!artifacts/results/**

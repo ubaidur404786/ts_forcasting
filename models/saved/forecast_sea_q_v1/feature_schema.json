@@ -1,0 +1,26 @@
+{
+  "features": [
+    "Global_active_power",
+    "Voltage",
+    "Global_intensity",
+    "Sub_metering_1",
+    "Sub_metering_2",
+    "Sub_metering_3",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos"
+  ],
+  "scaled_features": [
+    "Global_active_power",
+    "Voltage",
+    "Global_intensity",
+    "Sub_metering_1",
+    "Sub_metering_2",
+    "Sub_metering_3"
+  ],
+  "target": "Global_active_power",
+  "target_index": 0,
+  "lookback": 168,
+  "horizon": 24
+}

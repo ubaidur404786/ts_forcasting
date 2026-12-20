@@ -17,7 +17,7 @@ metric = st.segmented_control("Metric", ["mae", "rmse", "mase", "smape"], defaul
                               format_func=str.upper) or "mae"
 t = tab.sort_values(metric)
 best, ours = t.iloc[0], t[t["model"] == "forecast_sea"].iloc[0]
-colors = [ui.FORECAST if mdl == "forecast_sea" else "#3B4558" for mdl in t["model"]]
+colors = [ui.FORECAST if mdl == "forecast_sea" else "#C3CDDB" for mdl in t["model"]]
 fig = go.Figure(go.Bar(x=t[metric], y=t["model"], orientation="h", marker_color=colors,
                        text=[f"{v:.3f}" for v in t[metric]], textposition="outside"))
 fig.update_layout(height=320, xaxis_title=metric.upper(), yaxis=dict(autorange="reversed"))
