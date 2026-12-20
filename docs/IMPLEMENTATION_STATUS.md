@@ -25,7 +25,7 @@ Interpretation: on UCI, MIL evidence ranking is not faithful under this protocol
 modestly faithful. Superseded by the saved T2 run below.
 
 ## Planned
-T7 stability · T8 deviation/change points · T9 counterfactual
+T8 deviation/change points · T9 counterfactual
 strategies · T10 reports · T11 monitoring · T12 FastAPI · T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
 
 ## T2 — Faithfulness script (done, 2026-12-20)
@@ -88,3 +88,19 @@ Forecast-SEA at every highlighted step.
   - RTE (MW): DLinear 1465 / 2107 / 0.545; TCN 1816 / 2414 / 0.675. For comparison: Forecast-SEA point 1342, quantile P50 1188, LightGBM 1530.
   - Run times: DLinear 216–265 s, TCN 467–683 s; peak VRAM ≤0.03 GB.
 - Reading: on UCI, every learned model lands within about 0.02 kW MAE of the others. On RTE, Forecast-SEA clearly beats the neural baselines. TCN does worst on RTE, possibly underfit with the default settings (no tuning was done).
+
+## T7 — Evidence stability (done, 2026-12-20)
+Implemented + tested + experimentally evaluated. `src/explainability/stability.py`, `scripts/stability.py`,
+`configs/stability.yaml`, `tests/test_stability.py`. Gaussian noise (std in train-std units) is added to the scaled
+input. Gross evidence |e| per (channel, patch) is compared clean vs noisy: Spearman correlation and top-10 overlap.
+50 test windows per model (UCI: 44 without gaps), 5 noise draws each. Source: `artifacts/results/stability_*.json`.
+
+| Bundle | σ=0.01 ρ / top10 | σ=0.05 | σ=0.1 | σ=0.2 |
+|---|---|---|---|---|
+| uci_household | 1.000 / 0.99 | 0.999 / 0.95 | 0.997 / 0.92 | 0.986 / 0.84 |
+| force_rte | 1.000 / 0.99 | 0.997 / 0.95 | 0.990 / 0.90 | 0.970 / 0.82 |
+| uci_household_q | 1.000 / 0.99 | 0.997 / 0.95 | 0.990 / 0.91 | 0.969 / 0.80 |
+| force_rte_q | 1.000 / 0.99 | 0.997 / 0.96 | 0.989 / 0.93 | 0.969 / 0.84 |
+
+Caveat: a high Spearman score over all C×M instances is partly driven by the many low-evidence instances. The top-10
+overlap is the stricter measure. Stability means the evidence is consistent; it does not show the evidence is correct.

@@ -1,0 +1,19 @@
+# Settings for scripts/stability.py (MIL evidence ranking under Gaussian input noise).
+n_windows: 50                    # evenly spaced clean test windows per model
+sigmas: [0.01, 0.05, 0.1, 0.2]   # noise std in scaled (train-std) units
+n_draws: 5                       # noise samples per window and sigma
+top_k: 10                        # top-k (channel, patch) instances compared
+seed: 0
+models:
+  - bundle: models/saved/forecast_sea_v1
+    name: uci_household
+    data: data/processed/uci_household_hourly.parquet
+  - bundle: models/saved/forecast_sea_rte_v1
+    name: force_rte
+    data: data/processed/force_rte_hourly.parquet
+  - bundle: models/saved/forecast_sea_q_v1
+    name: uci_household_q
+    data: data/processed/uci_household_hourly.parquet
+  - bundle: models/saved/forecast_sea_rte_q_v1
+    name: force_rte_q
+    data: data/processed/force_rte_hourly.parquet

@@ -97,3 +97,4 @@ Optional later: X-IMS TEP loader, SNCF transport loader, quantile intervals (pin
 - [x] T4 Data validation (`src/data/validation.py`, `scripts/validate_data.py`, check in `prepare_data.py`)
 - [x] T5 Quantile forecasting (UCI + RTE trained, faithfulness checked)
 - [x] T6 DLinear + TCN baselines (UCI + RTE trained)
+- [x] T7 Evidence stability (Spearman / top-k under noise, 4 bundles)
