@@ -21,6 +21,12 @@ nav = st.navigation({
         st.Page(V / "evidence.py", title="2 · Evidence", icon=":material/fact_check:"),
         st.Page(V / "investigate.py", title="3 · Investigate", icon=":material/troubleshoot:"),
     ],
+    "Workspace": [
+        st.Page(V / "workspace.py", title="Investigation workspace", icon=":material/folder_open:"),
+        st.Page(V / "scenario.py", title="Scenario lab", icon=":material/science:"),
+        st.Page(V / "monitoring.py", title="Monitoring", icon=":material/monitor_heart:"),
+        st.Page(V / "system.py", title="System", icon=":material/memory:"),
+    ],
     "Can I trust it?": [
         st.Page(V / "benchmark.py", title="Benchmark", icon=":material/leaderboard:"),
         st.Page(V / "how.py", title="How it works", icon=":material/account_tree:"),

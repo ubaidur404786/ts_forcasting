@@ -25,7 +25,7 @@ Interpretation: on UCI, MIL evidence ranking is not faithful under this protocol
 modestly faithful. Superseded by the saved T2 run below.
 
 ## Planned
-T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
+T14 efficiency · T15 Docker/CI/docs.
 
 ## T2 — Faithfulness script (done, 2026-12-20)
 - `scripts/faithfulness.py` + `configs/faithfulness.yaml`; writes `artifacts/results/faithfulness_<dataset>.json`
@@ -159,3 +159,15 @@ overlap is the stricter measure. Stability means the evidence is consistent; it 
 - New dependencies: fastapi, uvicorn, httpx.
 - Tested: `tests/test_api.py` (3 tests). Not load-tested or benchmarked.
 - Run: `.\.venv\Scripts\uvicorn.exe api.main:app --port 8000`
+
+## T13 — Dashboard pages (done, 2026-12-20)
+- `app/services/artifact_service.py` is a read-only loader with no Streamlit. Every loader returns None or an empty result when a file is missing, and each page then shows a hint naming the script that creates the file.
+- New pages in the "Workspace" nav group:
+  - **Investigation workspace**: lists the T10 reports. It shows the event, the additivity error, the forecast chart, and the MIL, counterfactual and Granger rankings in separate columns with their top-k overlap. The HTML report can be downloaded.
+  - **Scenario lab**: reruns the saved UCI model with one channel edited over the last N hours (mean, median, rolling, seasonal or a user value). It also shows the saved T9 sensitivity table. Values are not clipped to the training range here, and the page says so.
+  - **Monitoring**: shows the T11 replay summary, rolling MAE and RMSE, PSI and alerts, labelled as a replay, not live traffic.
+  - **System**: shows the Python, torch and GPU detected at runtime, and the local registry with smoke bundles hidden by default.
+- Tested: `tests/test_artifact_service.py` (3 tests). All four pages were checked in a real Streamlit server, plus a headless AppTest.
+- Known issues:
+  - The first page load after server start once failed with "partially initialized module pandas". A reload fixed it. This looks like a startup import race and was not fixed.
+  - The scenario lab uses only the UCI bundle from `configs/dashboard.yaml`.

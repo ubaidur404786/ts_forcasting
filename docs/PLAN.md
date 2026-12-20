@@ -103,3 +103,4 @@ Optional later: X-IMS TEP loader, SNCF transport loader, quantile intervals (pin
 - [x] T10 Investigation reports (JSON + HTML) with separate MIL / counterfactual / Granger rankings
 - [x] T11 Monitoring replay: prediction log, rolling metrics, PSI drift, alerts, local registry
 - [x] T12 FastAPI service: /health, /models, /models/{name}/schema, /predict (shared Predictor, MIL evidence)
+- [x] T13 Dashboard pages: Investigation workspace, Scenario lab, Monitoring, System (artifact_service, empty states)
