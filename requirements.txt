@@ -15,6 +15,7 @@ tqdm>=4.66
 requests>=2.31
 pytest>=8
 psutil>=5.9
+ruptures>=1.1   # T8 change-point detection (PELT)
 # Optional, later phases only:
 # tigramite   # PCMCI
 # captum      # Integrated Gradients

@@ -1,0 +1,17 @@
+# Settings for scripts/deviation.py (T8): deviation events + change points on test-split forecast residuals.
+mad_window: 168          # past hours for rolling median / MAD (no look-ahead)
+z_threshold: 3.5         # |robust z| above this is flagged
+cusum_k: 0.5             # CUSUM slack (in robust-z units)
+cusum_h: 8.0             # CUSUM alarm threshold
+event_max_gap: 3         # flagged hours closer than this merge into one event
+event_min_len: 1
+pelt_model: l2           # ruptures cost: mean shift
+pelt_penalty: 50.0       # higher -> fewer change points (applied to robust-z residuals)
+pelt_min_size: 24
+models:
+  - bundle: models/saved/forecast_sea_v1
+    name: uci_household
+    data: data/processed/uci_household_hourly.parquet
+  - bundle: models/saved/forecast_sea_rte_v1
+    name: force_rte
+    data: data/processed/force_rte_hourly.parquet

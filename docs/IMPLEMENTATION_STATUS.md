@@ -25,7 +25,7 @@ Interpretation: on UCI, MIL evidence ranking is not faithful under this protocol
 modestly faithful. Superseded by the saved T2 run below.
 
 ## Planned
-T8 deviation/change points · T9 counterfactual
+T9 counterfactual
 strategies · T10 reports · T11 monitoring · T12 FastAPI · T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
 
 ## T2 — Faithfulness script (done, 2026-12-20)
@@ -104,3 +104,11 @@ input. Gross evidence |e| per (channel, patch) is compared clean vs noisy: Spear
 
 Caveat: a high Spearman score over all C×M instances is partly driven by the many low-evidence instances. The top-10
 overlap is the stricter measure. Stability means the evidence is consistent; it does not show the evidence is correct.
+
+## T8 — Deviation events and change points (done, 2026-12-20)
+- `src/causal/deviation.py`: past-only rolling MAD z-score, two-sided CUSUM, event grouping (start/end/severity/direction).
+- `src/causal/changepoint.py`: PELT (`ruptures`, l2 cost) + segment mean-shift table.
+- `scripts/deviation.py` + `configs/deviation.yaml`: residual = actual − P50 forecast over back-to-back 24 h test blocks.
+- Results (artifacts/results/deviation_*.json): UCI 4416 h → 93 z-flags, 66 events, 88 CUSUM alarms, 3 PELT segments;
+  RTE 2448 h → 40 z-flags, 10 events, 77 CUSUM alarms, 13 PELT segments.
+- Events are statistical deviations of actual vs forecast, not physical causes. Tests: `tests/test_deviation.py` (5).
