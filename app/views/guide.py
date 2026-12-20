@@ -22,7 +22,8 @@ STEPS = [
      "Open <b>The story</b> in the left menu. It explains in plain words what the app does and "
      "shows the key numbers. Start here if you have never seen the project."),
     ("forecast", "Step 2 · Pick a moment and read the forecast",
-     "Open <b>1 · Forecast</b>. Use the <b>Forecast start</b> slider in the left menu to choose a "
+     "Open <b>1 · Forecast</b>. Use the <b>Dataset</b> switch in the left menu to choose one "
+     "household (kW) or the whole French grid (MW). Use the <b>Forecast start</b> slider in the left menu to choose a "
      "moment. The <span style='color:#1A73E8'><b>blue line</b></span> is the forecast for the next "
      "24 hours, the <b>black line</b> is what really happened, and the grey line is the past week "
      "the model looked at. The cards on top show the expected energy, the peak and the error."),

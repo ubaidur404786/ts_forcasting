@@ -14,12 +14,12 @@ def pick_window() -> int:
     if not ends:
         st.error("No complete window in the data.")
         st.stop()
-    default = st.session_state.get("window_end", ends[-1])
+    default = st.session_state.get(ms.window_key(), ends[-1])
     st.sidebar.markdown("**Forecast start**")
     end = st.sidebar.select_slider("Forecast start", ends, value=default if default in ends else ends[-1],
                                    format_func=lambda e: df.index[e].strftime("%a %d %b %Y · %H:%M"),
                                    label_visibility="collapsed")
     st.sidebar.caption(f"The model sees the {p.schema['lookback']} h before this moment and "
                        f"forecasts the next {p.schema['horizon']} h. Actuals are shown for checking.")
-    st.session_state["window_end"] = end
+    st.session_state[ms.window_key()] = end
     return end

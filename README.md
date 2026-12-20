@@ -64,7 +64,7 @@ Test-split metrics in original units, read from the saved result files.
 | DLinear | 1,465 | 2,107 | 0.545 | 2.85 |
 | Forecast-SEA | **1,342** | **1,898** | **0.499** | **2.61** |
 
-On the noisy single household, LightGBM is about 5% more accurate than Forecast-SEA. On the smoother national grid, Forecast-SEA is the most accurate of the six. In both cases it is the only model that explains every forecast exactly. Paris temperature stands in for national weather on RTE. The live demo uses the UCI model.
+On the noisy single household, LightGBM is about 5% more accurate than Forecast-SEA. On the smoother national grid, Forecast-SEA is the most accurate of the six. In both cases it is the only model that explains every forecast exactly. Paris temperature stands in for national weather on RTE. The live demo has a **Dataset** switch for both models; a link such as `?dataset=force_rte` opens the French grid directly.
 
 ## Quick start
 Installation: [docs/setup.md](docs/setup.md) (Python 3.11, optional CUDA GPU).

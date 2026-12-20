@@ -1,10 +1,26 @@
 # EvidenceCast dashboard settings (read by app/services/model_service.py).
-model_dir: models/saved/forecast_sea_v1
-data_path: data/processed/uci_household_hourly.parquet
 results_dir: artifacts/results
-causal_config: configs/models/forecast_sea.yaml
 top_k_patches: 10
 recent_windows: 500   # how many latest complete windows the picker offers
+
+default_dataset: uci_household
+
+# One block per dataset the sidebar switch offers. Keys override the top-level settings.
+datasets:
+  uci_household:
+    title: "Household (UCI, kW)"
+    topic: household energy
+    model_dir: models/saved/forecast_sea_v1
+    data_path: data/processed/uci_household_hourly.parquet
+    causal_config: configs/models/forecast_sea.yaml
+    unit: kW
+  force_rte:
+    title: "French grid (RTE, MW)"
+    topic: national grid demand
+    model_dir: models/saved/forecast_sea_rte_v1
+    data_path: data/processed/force_rte_hourly.parquet
+    causal_config: configs/models/forecast_sea_rte.yaml
+    unit: MW
 
 # Plain-English labels for the model's input channels (UI only).
 channel_labels:
@@ -18,3 +34,10 @@ channel_labels:
   hour_cos: "Time of day (cos)"
   dow_sin: "Day of week (sin)"
   dow_cos: "Day of week (cos)"
+  consommation: "National demand (target)"
+  temperature_2m: "Paris temperature"
+  nucleaire: "Nuclear output"
+  eolien: "Wind output"
+  solaire: "Solar output"
+  hydraulique: "Hydro output"
+  gaz: "Gas output"

@@ -7,7 +7,7 @@ from app.components import ui
 from app.services import model_service as ms
 
 cfg = ms.load_config()
-tab = ms.comparison_table(ms.ROOT / cfg["model_dir"], ms.ROOT / cfg["results_dir"])
+tab = ms.comparison_table(ms.ROOT / cfg["model_dir"], ms.ROOT / cfg["results_dir"], cfg["dataset"])
 
 ui.hero("Can I trust it? · Benchmark", "Accuracy, honestly reported",
         "Every model below forecast the same held-out test windows. Lower is better on all four metrics. "

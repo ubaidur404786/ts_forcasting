@@ -16,9 +16,31 @@ ROOT = Path(__file__).resolve().parents[2]
 CFG_PATH = ROOT / "configs" / "dashboard.yaml"
 
 
+def _raw_config() -> dict:
+    return yaml.safe_load(CFG_PATH.read_text(encoding="utf-8"))
+
+
+def dataset_names() -> list[str]:
+    """Datasets offered by the sidebar switch (configs/dashboard.yaml `datasets:`)."""
+    return list(_raw_config()["datasets"])
+
+
+def active() -> str:
+    """Dataset chosen in the sidebar switch (default from config)."""
+    cfg = _raw_config()
+    name = st.session_state.get("dataset", cfg["default_dataset"])
+    return name if name in cfg["datasets"] else cfg["default_dataset"]
+
+
 def load_config() -> dict:
-    """Dashboard settings from configs/dashboard.yaml."""
-    return yaml.safe_load(CFG_PATH.read_text())
+    """Dashboard settings, with the active dataset's block merged on top."""
+    cfg = _raw_config()
+    return {**cfg, **cfg["datasets"][active()], "dataset": active()}
+
+
+def unit() -> str:
+    """Unit of the target (and of evidence) for the active dataset, e.g. kW or MW."""
+    return load_config()["unit"]
 
 
 def causal_config() -> dict:
@@ -28,16 +50,28 @@ def causal_config() -> dict:
 
 
 @st.cache_resource
+def _predictor(model_dir: str) -> Predictor:
+    return Predictor.load(ROOT / model_dir)
+
+
 def get_predictor() -> Predictor:
-    """Load the saved bundle once per server process."""
-    return Predictor.load(ROOT / load_config()["model_dir"])
+    """Saved bundle of the active dataset (loaded once per server process)."""
+    return _predictor(load_config()["model_dir"])
 
 
 @st.cache_data
+def _data(data_path: str, features: tuple[str, ...]) -> pd.DataFrame:
+    return pd.read_parquet(ROOT / data_path)[list(features)]
+
+
 def get_data() -> pd.DataFrame:
-    """Processed hourly data, restricted to the model's feature columns."""
-    schema = get_predictor().schema
-    return pd.read_parquet(ROOT / load_config()["data_path"])[schema["features"]]
+    """Processed hourly data of the active dataset, restricted to the model's features."""
+    return _data(load_config()["data_path"], tuple(get_predictor().schema["features"]))
+
+
+def window_key() -> str:
+    """Session key of the picked forecast start; one per dataset (indices differ)."""
+    return f"window_end_{active()}"
 
 
 def complete_window_ends(df: pd.DataFrame, lookback: int, horizon: int) -> list[int]:
@@ -52,7 +86,7 @@ def complete_window_ends(df: pd.DataFrame, lookback: int, horizon: int) -> list[
 
 
 def forecast_frame(p: Predictor, df: pd.DataFrame, end: int) -> pd.DataFrame:
-    """Forecast for window ending at `end`, with actuals and timestamps. Units: kW."""
+    """Forecast for window ending at `end`, with actuals and timestamps (target units; columns keep the _kw name)."""
     H = p.schema["horizon"]
     out = p.predict(df.iloc[:end])
     actual = df[p.schema["target"]].iloc[end:end + H].to_numpy()
@@ -61,12 +95,12 @@ def forecast_frame(p: Predictor, df: pd.DataFrame, end: int) -> pd.DataFrame:
                          "evidence_sum_kw": out["evidence"].sum(axis=(1, 2))})
 
 
-def comparison_table(p_metrics_dir: Path, results_dir: Path) -> pd.DataFrame:
+def comparison_table(p_metrics_dir: Path, results_dir: Path, dataset: str = "uci_household") -> pd.DataFrame:
     """Test metrics of Forecast-SEA and saved baselines, read from JSON (never recomputed)."""
     rows = []
     m = json.loads((p_metrics_dir / "metrics.json").read_text())
     rows.append({"model": "forecast_sea", **{k: m[k] for k in ("mae", "rmse", "mase", "smape")}})
-    for f in sorted(results_dir.glob("*_uci_household.json")):  # same dataset as the bundle
+    for f in sorted(results_dir.glob(f"*_{dataset}.json")):  # same dataset as the bundle
         res = json.loads(f.read_text()).get("results")
         if not isinstance(res, dict):  # not a metrics file (e.g. stability, deviation)
             continue
@@ -105,6 +139,10 @@ def patch_spans(index: pd.Index, end: int) -> list[tuple]:
 
 
 @st.cache_data(show_spinner=False)
+def _predict(model_dir: str, end: int) -> dict[str, np.ndarray]:
+    return get_predictor().predict(get_data().iloc[:end])
+
+
 def predict_window(end: int) -> dict[str, np.ndarray]:
     """Cached model output for the window ending at row `end` (forecast, baseline, evidence)."""
-    return get_predictor().predict(get_data().iloc[:end])
+    return _predict(load_config()["model_dir"], end)

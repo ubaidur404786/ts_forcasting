@@ -11,6 +11,7 @@ from src.causal import anomaly, counterfactual as cf, granger
 from src.explainability import attribution as attr
 
 p, df, cc = ms.get_predictor(), ms.get_data(), ms.causal_config()
+U = ms.unit()  # target unit: kW or MW
 S, names = p.schema, p.schema["features"]
 end = pick_window()
 fr = ms.forecast_frame(p, df, end)
@@ -31,7 +32,7 @@ with t1:
                 marker_color=np.where(flags["residual"] >= 0, ui.UP, ui.DOWN))
     fig.add_scatter(x=hit["time"], y=hit["residual"], mode="markers", name=f"|z| > {cc['anomaly_z']}",
                     marker=dict(size=16, color="rgba(0,0,0,0)", line=dict(color="#D93025", width=3)))
-    fig.update_layout(height=340, yaxis_title="kW")
+    fig.update_layout(height=340, yaxis_title=U)
     st.plotly_chart(fig, width="stretch")
     st.markdown(f"<div class='ec-story'><b>{len(hit)}</b> of {len(flags)} hours were flagged as "
                 "surprising (rolling z-score of the residual). Short windows give few past residuals, "
@@ -44,26 +45,26 @@ with t2:
     top = attr.rank_patches(ev, names, 10)
     opts = list(top.itertuples(index=False))
     pick = st.selectbox("Evidence piece to remove", opts, format_func=lambda r: (
-        f"{ms.label(r.channel)} · {spans[r.patch][0]:%a %d %b %H:%M} · {r.evidence:+.3f} kW"))
+        f"{ms.label(r.channel)} · {spans[r.patch][0]:%a %d %b %H:%M} · {ui.fmt(r.evidence, U, '+')}"))
     res = cf.patch_sensitivity(p, df.iloc[:end], pick.channel, int(pick.patch))
     fig = go.Figure()
     fig.add_scatter(x=fr["time"], y=res["original"], name="original forecast", line=dict(color=ui.FORECAST, width=3))
     fig.add_scatter(x=fr["time"], y=res["counterfactual"], name="without this slice",
                     line=dict(color="#7B61FF", width=3, dash="dash"))
     fig.add_scatter(x=fr["time"], y=fr["actual_kw"], name="actual", line=dict(color=ui.ACTUAL, width=1.5))
-    fig.update_layout(height=360, yaxis_title="kW", hovermode="x unified")
+    fig.update_layout(height=360, yaxis_title=U, hovermode="x unified")
     st.plotly_chart(fig, width="stretch")
-    ui.kpis([("Mean shift", f"{np.abs(res['delta']).mean():.3f} kW", "average |Δ forecast|"),
-             ("Largest shift", f"{res['delta'][np.argmax(np.abs(res['delta']))]:+.3f} kW",
+    ui.kpis([("Mean shift", f"{ui.fmt(np.abs(res['delta']).mean(), U)}", "average |Δ forecast|"),
+             ("Largest shift", f"{ui.fmt(res['delta'][np.argmax(np.abs(res['delta']))], U, '+')}",
               f"at {fr['time'].iloc[int(np.argmax(np.abs(res['delta'])))]:%H:%M}"),
-             ("Evidence said", f"{pick.evidence:+.3f} kW", "Σ over horizon")])
+             ("Evidence said", f"{ui.fmt(pick.evidence, U, '+')}", "Σ over horizon")])
     if st.button("Rank every signal by sensitivity (whole week removed)", icon=":material/bolt:"):
         st.session_state["sens"] = cf.channel_sensitivity(p, df.iloc[:end])
     if "sens" in st.session_state:
         s = st.session_state["sens"].iloc[::-1]
         st.plotly_chart(go.Figure(go.Bar(y=s["channel"].map(ms.label), x=s["sensitivity_kw"],
                                          orientation="h", marker_color="#7B61FF"))
-                        .update_layout(height=360, xaxis_title="mean |Δ forecast| (kW)"), width="stretch")
+                        .update_layout(height=360, xaxis_title=f"mean |Δ forecast| ({U})"), width="stretch")
 
 with t3:
     ui.note("Granger screening asks: do past values of a signal help predict the target beyond its own "

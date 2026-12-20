@@ -5,6 +5,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
 
 from app.services import model_service as ms
 
@@ -40,3 +43,17 @@ def test_app_never_imports_training():
             elif isinstance(node, ast.ImportFrom):
                 names = [node.module or ""]
             assert not any(n.startswith("src.training") for n in names), f
+
+
+def test_dashboard_datasets_config():
+    cfg = yaml.safe_load((ROOT / "configs" / "dashboard.yaml").read_text(encoding="utf-8"))
+    assert cfg["default_dataset"] in cfg["datasets"]
+    for d in cfg["datasets"].values():
+        assert {"title", "model_dir", "data_path", "causal_config", "unit"} <= set(d)
+        assert (ROOT / d["causal_config"]).exists()
+
+
+def test_fmt_readable_numbers():
+    from app.components.ui import fmt
+    assert fmt(54973.014, "MW") == "54,973 MW"
+    assert fmt(0.4391, "kW", "+") == "+0.44 kW"

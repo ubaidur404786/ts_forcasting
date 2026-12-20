@@ -36,7 +36,7 @@ ui.section("Glossary")
 c1, c2 = st.columns(2)
 c1.markdown("""
 - **Baseline** – a naive starting forecast (the last observed value).
-- **Evidence** – signed kW amount one signal-slice adds to the forecast.
+- **Evidence** – signed amount (kW or MW, the target unit) one signal-slice adds to the forecast.
 - **Patch** – a 24 h slice of the past week; slices overlap by 12 h.
 """)
 c2.markdown("""

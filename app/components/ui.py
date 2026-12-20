@@ -125,10 +125,10 @@ def equation(baseline: float, evidence: float, forecast: float, unit: str = "kW"
     """The core identity, with live numbers: baseline + Σ evidence = forecast."""
     color = UP if evidence >= 0 else DOWN
     st.markdown(
-        f'<div class="ec-eq"><span class="t">{baseline:.3f}<small>baseline</small></span>'
-        f'<span class="op">+</span><span class="t" style="color:{color}">{evidence:+.3f}'
+        f'<div class="ec-eq"><span class="t">{fmt(baseline)}<small>baseline</small></span>'
+        f'<span class="op">+</span><span class="t" style="color:{color}">{fmt(evidence, sign="+")}'
         f'<small>Σ evidence</small></span><span class="op">=</span>'
-        f'<span class="t" style="color:{FORECAST}">{forecast:.3f}<small>forecast ({unit})</small>'
+        f'<span class="t" style="color:{FORECAST}">{fmt(forecast)}<small>forecast ({unit})</small>'
         f'</span></div>', unsafe_allow_html=True)
 
 
@@ -143,8 +143,9 @@ def sidebar_brand() -> None:
 
 FAQ = [
     ("What am I looking at?",
-     "A forecast of one French household's electricity use for the next 24 hours, built from the "
-     "previous 7 days of meter readings (UCI dataset, 2006–2010, hourly, in kW)."),
+     "A forecast of electricity use for the next 24 hours, built from the previous 7 days. Use the "
+     "<b>Dataset</b> switch for one French household (UCI, 2006–2010, kW) or the whole French grid "
+     "(RTE, 2022–2023, MW, with Paris temperature)."),
     ("Why is the forecast sometimes wrong?",
      "Real homes are unpredictable: a guest, a holiday or a broken appliance changes usage in ways "
      "past data cannot show. The Benchmark page reports the real average error on unseen data."),
@@ -171,3 +172,9 @@ def sidebar_faq() -> None:
     with st.sidebar.popover("Questions? Plain-English FAQ", icon=":material/help:", use_container_width=True):
         for q, a in FAQ:
             st.markdown(f"**{q}**  \n<span style='color:{MUTED}'>{a}</span>", unsafe_allow_html=True)
+
+
+def fmt(v: float, unit: str = "", sign: str = "") -> str:
+    """Readable number: 2 decimals for small values (kW), thousands separators for large (MW)."""
+    d = 0 if abs(v) >= 1000 else 1 if abs(v) >= 100 else 2
+    return f"{v:{sign},.{d}f} {unit}".strip()

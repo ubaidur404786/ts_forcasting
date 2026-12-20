@@ -36,9 +36,9 @@ fig.add_scatter(x=t, y=out["counterfactual"], name="scenario forecast", mode="li
 fig.update_layout(height=320, yaxis_title=S["target"])
 st.plotly_chart(fig, width="stretch")
 d = out["delta"]
-ui.kpis([("Mean |Δ|", f"{abs(d).mean():.3f}", "per forecast hour"),
-         ("Max |Δ|", f"{abs(d).max():.3f}", "largest single-hour change"),
-         ("Replacement", f"{out['replacement'].mean():.3f}", f"mean value · {strategy}")])
+ui.kpis([("Mean |Δ|", ui.fmt(abs(d).mean()), "per forecast hour"),
+         ("Max |Δ|", ui.fmt(abs(d).max()), "largest single-hour change"),
+         ("Replacement", ui.fmt(out['replacement'].mean()), f"mean value · {strategy}")])
 ui.note("No clipping to the training range is applied here; extreme user values can push the "
         "model outside the data it was trained on.")
 

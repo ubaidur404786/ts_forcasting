@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # project root, so
 import streamlit as st
 
 from app.components import ui
+from app.services import model_service as ms
 
 STATIC = Path(__file__).parent / "static"
 st.set_page_config(page_title="EvidenceCast", page_icon=str(STATIC / "favicon.png"), layout="wide")
@@ -36,4 +37,13 @@ nav = st.navigation({
     ],
     "Help": [st.Page(V / "guide.py", title="User guide", icon=":material/menu_book:")],
 })
+# Dataset switch for pages that run the model; artifact pages have their own selector.
+if nav.title not in {"Investigation workspace", "Monitoring", "System", "User guide"}:
+    names = ms.dataset_names()
+    if "dataset" not in st.session_state and st.query_params.get("dataset") in names:
+        st.session_state["dataset"] = st.query_params["dataset"]  # shareable link, e.g. ?dataset=force_rte
+    cfg = ms.load_config()
+    pick = st.sidebar.radio("Dataset", names, index=names.index(ms.active()),
+                            format_func=lambda n: cfg["datasets"][n]["title"], key="_dataset_switch")
+    st.session_state["dataset"] = pick
 nav.run()

@@ -7,9 +7,10 @@ from app.components import ui
 from app.services import model_service as ms
 
 p, df, m = ms.get_predictor(), ms.get_data(), ms.metrics()
+U = ms.unit()  # target unit: kW or MW
 S = p.schema
 
-ui.hero("Interpretable forecasting · household energy",
+ui.hero(f"Interpretable forecasting · {ms.load_config()['topic']}",
         "Know what's coming — <span style='color:#E8710A'>and why</span>.",
         f"EvidenceCast predicts the next {S['horizon']} hours of electricity demand and shows its "
         "working: every forecast is a simple baseline plus a set of signed <b>evidence</b> pieces, "
@@ -31,10 +32,10 @@ ui.cards([
 
 # Live equation on the most recent complete window: averages over the 24 h horizon.
 ends = ms.complete_window_ends(df, S["lookback"], S["horizon"])
-end = st.session_state.get("window_end", ends[-1])
+end = st.session_state.get(ms.window_key(), ends[-1])
 out = ms.predict_window(end)
 ui.section(f"The core idea, live · forecast from {df.index[end]:%d %b %Y %H:%M} (24 h average)")
-ui.equation(out["baseline"].mean(), out["evidence"].sum(axis=(1, 2)).mean(), out["forecast"].mean())
+ui.equation(out["baseline"].mean(), out["evidence"].sum(axis=(1, 2)).mean(), out["forecast"].mean(), U)
 
 t = df.index[end:end + S["horizon"]]
 fig = go.Figure()
@@ -44,7 +45,7 @@ fig.add_scatter(x=t, y=out["baseline"], name="baseline", line=dict(color=ui.BASE
 fig.add_scatter(x=t, y=out["forecast"], name="forecast = baseline + evidence", fill="tonexty",
                 fillcolor="rgba(245,165,36,.15)", line=dict(color=ui.FORECAST, width=3))
 fig.add_vline(x=df.index[end], line=dict(color="#C9D5E6", dash="dash"))
-fig.update_layout(height=320, yaxis_title="kW")
+fig.update_layout(height=320, yaxis_title=U)
 st.plotly_chart(fig, width="stretch")
 ui.note("The shaded band between the dotted baseline and the blue forecast <b>is</b> the evidence. "
         "Pages 1–3 break that band apart signal by signal and hour by hour.")
@@ -63,8 +64,8 @@ for col, (page, head, body) in zip(c, steps):
         st.page_link(page, label=f"Open {head.split('· ')[1]}", icon=":material/arrow_forward:")
 
 ui.section("Saved test results (held-out data, never recomputed here)")
-ui.kpis([("MAE", f"{m['mae']:.3f} kW", "mean absolute error"),
-         ("RMSE", f"{m['rmse']:.3f} kW", "penalises big misses"),
+ui.kpis([("MAE", f"{ui.fmt(m['mae'], U)}", "mean absolute error"),
+         ("RMSE", f"{ui.fmt(m['rmse'], U)}", "penalises big misses"),
          ("MASE", f"{m['mase']:.3f}", "< 1 beats seasonal naive"),
          ("Test windows", f"{m['n_windows']:,}", "24 h forecasts scored")])
 
