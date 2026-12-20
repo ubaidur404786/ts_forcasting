@@ -7,7 +7,7 @@ from app.services import model_service as ms
 
 
 def pick_window() -> int:
-    """Sidebar select box over the latest complete windows. Returns the end row index."""
+    """Sidebar picker over the latest complete windows. Returns the end row index."""
     p, df, cfg = ms.get_predictor(), ms.get_data(), ms.load_config()
     ends = ms.complete_window_ends(df, p.schema["lookback"], p.schema["horizon"])
     ends = ends[-cfg["recent_windows"]:]
@@ -15,8 +15,11 @@ def pick_window() -> int:
         st.error("No complete window in the data.")
         st.stop()
     default = st.session_state.get("window_end", ends[-1])
-    idx = ends.index(default) if default in ends else len(ends) - 1
-    end = st.sidebar.selectbox("Forecast start", ends, index=idx,
-                               format_func=lambda e: str(df.index[e]))
+    st.sidebar.markdown("**Forecast start**")
+    end = st.sidebar.select_slider("Forecast start", ends, value=default if default in ends else ends[-1],
+                                   format_func=lambda e: df.index[e].strftime("%a %d %b %Y · %H:%M"),
+                                   label_visibility="collapsed")
+    st.sidebar.caption(f"The model sees the {p.schema['lookback']} h before this moment and "
+                       f"forecasts the next {p.schema['horizon']} h. Actuals are shown for checking.")
     st.session_state["window_end"] = end
     return end

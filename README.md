@@ -74,10 +74,15 @@ LightGBM is slightly more accurate. Forecast-SEA beats both seasonal-naive basel
 No baselines have been run on RTE yet. Paris temperature stands in for national weather.
 
 ### Dashboard (UCI model)
-| Forecast | Evidence |
+A guided, dark-themed Streamlit app that tells the story in order: **The story → 1 Forecast → 2 Evidence → 3 Investigate → Benchmark → How it works**. Amber = evidence pushing the forecast up, teal = pushing it down.
+
+![Story](docs/img/story.png)
+
+| 1 · Forecast (hour-by-hour waterfall) | 2 · Evidence (signals × past-week heatmap) |
 |---|---|
 | ![Forecast](docs/img/forecast.png) | ![Evidence](docs/img/evidence.png) |
-| ![Overview](docs/img/overview.png) | ![Root cause](docs/img/root_cause.png) |
+| **3 · Investigate (what-if removal, anomalies, Granger)** | **Benchmark (honest comparison)** |
+| ![Investigate](docs/img/investigate.png) | ![Benchmark](docs/img/benchmark.png) |
 
 ## Quick start
 Installation: [docs/setup.md](docs/setup.md) (Python 3.11, optional CUDA GPU).

@@ -5,3 +5,16 @@ results_dir: artifacts/results
 causal_config: configs/models/forecast_sea.yaml
 top_k_patches: 10
 recent_windows: 500   # how many latest complete windows the picker offers
+
+# Plain-English labels for the model's input channels (UI only).
+channel_labels:
+  Global_active_power: "Total load (target)"
+  Voltage: "Grid voltage"
+  Global_intensity: "Current draw"
+  Sub_metering_1: "Kitchen"
+  Sub_metering_2: "Laundry"
+  Sub_metering_3: "Water heater + A/C"
+  hour_sin: "Time of day (sin)"
+  hour_cos: "Time of day (cos)"
+  dow_sin: "Day of week (sin)"
+  dow_cos: "Day of week (cos)"

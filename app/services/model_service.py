@@ -75,3 +75,32 @@ def comparison_table(p_metrics_dir: Path, results_dir: Path) -> pd.DataFrame:
 def to_csv(df: pd.DataFrame) -> bytes:
     """CSV bytes for st.download_button."""
     return df.to_csv(index=False).encode("utf-8")
+
+
+def model_config() -> dict:
+    """config.json of the saved bundle (patch length/stride, etc.)."""
+    return json.loads((ROOT / load_config()["model_dir"] / "config.json").read_text())
+
+
+def metrics() -> dict:
+    """Saved test metrics of the bundle (never recomputed)."""
+    return json.loads((ROOT / load_config()["model_dir"] / "metrics.json").read_text())
+
+
+def label(name: str) -> str:
+    """Plain-English channel label from configs/dashboard.yaml (falls back to the raw name)."""
+    return load_config().get("channel_labels", {}).get(name, name)
+
+
+def patch_spans(index: pd.Index, end: int) -> list[tuple]:
+    """(start, stop) timestamps of each lookback patch for the window ending at `end`."""
+    mc, L = model_config(), get_predictor().schema["lookback"]
+    pl, ps = mc["model"]["patch_length"], mc["model"]["patch_stride"]
+    starts = range(0, L - pl + 1, ps)  # M patches
+    return [(index[end - L + s], index[end - L + s + pl - 1]) for s in starts]
+
+
+@st.cache_data(show_spinner=False)
+def predict_window(end: int) -> dict[str, np.ndarray]:
+    """Cached model output for the window ending at row `end` (forecast, baseline, evidence)."""
+    return get_predictor().predict(get_data().iloc[:end])

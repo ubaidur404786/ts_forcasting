@@ -7,17 +7,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # project root, so
 
 import streamlit as st
 
-from app.services import model_service as ms
+from app.components import ui
 
-st.set_page_config(page_title="EvidenceCast", layout="wide")
-st.title("EvidenceCast")
-st.markdown(
-    "Interpretable 24-hour household power forecasts from **Forecast-SEA**.\n\n"
-    "- Forecast = baseline + sum of signed MIL evidence (kW).\n"
-    "- Evidence is a *model-attributed driver*, not a root cause.\n"
-    "- This app only loads the saved model; it never trains.\n\n"
-    "Use the pages in the sidebar: Overview, Forecast, Evidence, Root Cause, Comparison."
-)
-p = ms.get_predictor()
-st.caption(f"Model: {ms.load_config()['model_dir']} · lookback {p.schema['lookback']} h · "
-           f"horizon {p.schema['horizon']} h · {len(p.schema['features'])} channels")
+st.set_page_config(page_title="EvidenceCast", page_icon="⚡", layout="wide")
+ui.setup()
+ui.sidebar_brand()
+
+V = Path(__file__).parent / "views"
+nav = st.navigation({
+    "Start here": [st.Page(V / "home.py", title="The story", icon=":material/auto_stories:", default=True)],
+    "Explore a forecast": [
+        st.Page(V / "forecast.py", title="1 · Forecast", icon=":material/show_chart:"),
+        st.Page(V / "evidence.py", title="2 · Evidence", icon=":material/fact_check:"),
+        st.Page(V / "investigate.py", title="3 · Investigate", icon=":material/troubleshoot:"),
+    ],
+    "Can I trust it?": [
+        st.Page(V / "benchmark.py", title="Benchmark", icon=":material/leaderboard:"),
+        st.Page(V / "how.py", title="How it works", icon=":material/account_tree:"),
+    ],
+})
+nav.run()
