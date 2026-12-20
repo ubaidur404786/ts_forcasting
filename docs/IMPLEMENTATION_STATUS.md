@@ -25,7 +25,7 @@ Interpretation: on UCI, MIL evidence ranking is not faithful under this protocol
 modestly faithful. Superseded by the saved T2 run below.
 
 ## Planned
-T14 efficiency · T15 Docker/CI/docs.
+T15 Docker/CI/docs.
 
 ## T2 — Faithfulness script (done, 2026-12-20)
 - `scripts/faithfulness.py` + `configs/faithfulness.yaml`; writes `artifacts/results/faithfulness_<dataset>.json`
@@ -171,3 +171,26 @@ overlap is the stricter measure. Stability means the evidence is consistent; it 
 - Known issues:
   - The first page load after server start once failed with "partially initialized module pandas". A reload fixed it. This looks like a startup import race and was not fixed.
   - The scenario lab uses only the UCI bundle from `configs/dashboard.yaml`.
+
+## T14 — Efficiency benchmark (done, 2026-12-20)
+- `scripts/benchmark_efficiency.py` (settings: `configs/efficiency.yaml`) loads every complete, non-smoke bundle in `models/saved/` with `weights_only=True`. For each it measures:
+  - the parameter count and the weights file size
+  - forward-pass latency (median and p90 over 50 runs, after 5 warmup runs) at batch 1 and batch 8, on CPU and on CUDA (FP16 autocast)
+  - peak CUDA memory allocated
+- Results go to `artifacts/results/efficiency.json`, along with the environment details.
+- Measured on an RTX 3050 6 GB Laptop with 8 CPU threads (one run):
+
+| Model | Params | Latency, CPU batch 1 | Latency, CUDA batch 1 | Peak GPU memory (batch 8) |
+|---|---|---|---|---|
+| DLinear | 8.1k | 0.3 ms | 1.3 ms | about 8 MB |
+| Forecast-SEA | 135k | 6–7 ms | 7–9 ms | about 10 MB |
+| Forecast-SEA quantile | 142k | 6–8 ms | 11 ms | about 10 MB |
+| TCN | 140k | 7 ms | 6 ms | about 10 MB |
+
+- Limits:
+  - Inputs are random tensors, which is fine because latency does not depend on the values.
+  - The timings cover the model forward pass only. Scaling, pandas and evidence post-processing are not included.
+  - Timings vary from run to run by roughly ±30% on this laptop.
+  - At batch 1 the GPU is not faster than the CPU, because kernel-launch overhead dominates for models this small.
+  - CPU RAM is not measured because the per-process figures were too noisy.
+- Tested: `tests/test_benchmark_efficiency.py` (2 tests).

@@ -1,0 +1,8 @@
+# T14 efficiency benchmark settings. Used by scripts/benchmark_efficiency.py.
+saved_dir: models/saved
+skip_smoke: true          # smoke bundles are not real models
+batch_sizes: [1, 8]       # 8 = project training batch size
+warmup: 5                 # untimed runs (cuDNN autotune, allocator)
+repeats: 50               # timed runs; median and p90 reported
+fp16_on_gpu: true         # same autocast as training
+out: artifacts/results/efficiency.json

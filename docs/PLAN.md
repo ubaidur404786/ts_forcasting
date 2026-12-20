@@ -104,3 +104,4 @@ Optional later: X-IMS TEP loader, SNCF transport loader, quantile intervals (pin
 - [x] T11 Monitoring replay: prediction log, rolling metrics, PSI drift, alerts, local registry
 - [x] T12 FastAPI service: /health, /models, /models/{name}/schema, /predict (shared Predictor, MIL evidence)
 - [x] T13 Dashboard pages: Investigation workspace, Scenario lab, Monitoring, System (artifact_service, empty states)
+- [x] T14 Efficiency benchmark: params, weights size, CPU/GPU latency, peak GPU memory (scripts/benchmark_efficiency.py)
