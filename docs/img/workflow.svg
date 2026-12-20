@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <!-- End-to-end workflow: data -> training -> bundle -> dashboard / root-cause tools -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker>
+    <style>
+      .t{font-size:14px;font-weight:600;fill:#0f172a}
+      .s{font-size:11.5px;fill:#334155}
+      .c{font-size:11px;fill:#7c3aed;font-family:Consolas,monospace}
+      .g{font-size:13px;font-weight:700;letter-spacing:1px}
+      .ln{stroke:#475569;stroke-width:1.6;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="1200" height="760" fill="#fff"/>
+  <text x="600" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">Forecast-SEA + EvidenceCast — End-to-End Workflow</text>
+  <text x="600" y="60" text-anchor="middle" class="s">Runs fully local · Windows 11 · Python 3.11 venv · RTX 3050 6 GB</text>
+
+  <!-- Lane 1: Data -->
+  <rect x="20" y="80" width="1160" height="150" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-dasharray="6 4"/>
+  <text x="36" y="102" class="g" fill="#1d4ed8">1 · DATA</text>
+  <rect x="40" y="115" width="200" height="95" rx="8" fill="#fff" stroke="#3b82f6"/>
+  <text x="140" y="138" text-anchor="middle" class="t">Environment check</text>
+  <text x="140" y="158" text-anchor="middle" class="s">Python, torch, CUDA, GPU</text>
+  <text x="140" y="195" text-anchor="middle" class="c">check_env.py</text>
+  <rect x="280" y="115" width="200" height="95" rx="8" fill="#fff" stroke="#3b82f6"/>
+  <text x="380" y="138" text-anchor="middle" class="t">Download</text>
+  <text x="380" y="158" text-anchor="middle" class="s">UCI household power</text>
+  <text x="380" y="174" text-anchor="middle" class="s">(+ optional dataset configs)</text>
+  <text x="380" y="195" text-anchor="middle" class="c">download_data.py</text>
+  <rect x="520" y="115" width="260" height="95" rx="8" fill="#fff" stroke="#3b82f6"/>
+  <text x="650" y="138" text-anchor="middle" class="t">Preprocess</text>
+  <text x="650" y="158" text-anchor="middle" class="s">clean · fill gaps · time features</text>
+  <text x="650" y="174" text-anchor="middle" class="s">chronological train / val / test split</text>
+  <text x="650" y="195" text-anchor="middle" class="c">prepare_data.py</text>
+  <rect x="820" y="115" width="340" height="95" rx="8" fill="#fff" stroke="#3b82f6"/>
+  <text x="990" y="138" text-anchor="middle" class="t">Scale + window</text>
+  <text x="990" y="158" text-anchor="middle" class="s">scaler fit on train only (saved)</text>
+  <text x="990" y="174" text-anchor="middle" class="s">sliding windows: 168 h in → 24 h out</text>
+  <text x="990" y="195" text-anchor="middle" class="c">src/data/preprocessing.py · windowing.py</text>
+  <path class="ln" d="M240,162H280"/><path class="ln" d="M480,162H520"/><path class="ln" d="M780,162H820"/>
+
+  <!-- Lane 2: Training -->
+  <path class="ln" d="M990,210V265"/>
+  <rect x="20" y="250" width="1160" height="150" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-dasharray="6 4"/>
+  <text x="36" y="272" class="g" fill="#6d28d9">2 · TRAINING &amp; EVALUATION</text>
+  <rect x="820" y="285" width="340" height="95" rx="8" fill="#fff" stroke="#7c3aed"/>
+  <text x="990" y="308" text-anchor="middle" class="t">Smoke test</text>
+  <text x="990" y="328" text-anchor="middle" class="s">few batches · checks memory &amp; shapes</text>
+  <text x="990" y="365" text-anchor="middle" class="c">train.py --smoke</text>
+  <rect x="520" y="285" width="260" height="95" rx="8" fill="#fff" stroke="#7c3aed"/>
+  <text x="650" y="308" text-anchor="middle" class="t">Full training (user-approved)</text>
+  <text x="650" y="328" text-anchor="middle" class="s">Forecast-SEA · batch 8 · FP16</text>
+  <text x="650" y="344" text-anchor="middle" class="s">early stopping on val loss</text>
+  <text x="650" y="365" text-anchor="middle" class="c">train.py --config forecast_sea.yaml</text>
+  <rect x="280" y="285" width="200" height="95" rx="8" fill="#fff" stroke="#7c3aed"/>
+  <text x="380" y="308" text-anchor="middle" class="t">Baselines</text>
+  <text x="380" y="328" text-anchor="middle" class="s">seasonal naive · LightGBM</text>
+  <text x="380" y="344" text-anchor="middle" class="s">same test split</text>
+  <text x="380" y="365" text-anchor="middle" class="c">src/models/baselines.py</text>
+  <rect x="40" y="285" width="200" height="95" rx="8" fill="#fff" stroke="#7c3aed"/>
+  <text x="140" y="308" text-anchor="middle" class="t">Evaluate</text>
+  <text x="140" y="328" text-anchor="middle" class="s">MAE · RMSE · sMAPE · MASE</text>
+  <text x="140" y="344" text-anchor="middle" class="s">real metrics only</text>
+  <text x="140" y="365" text-anchor="middle" class="c">evaluate.py</text>
+  <path class="ln" d="M820,332H780"/><path class="ln" d="M520,332H480"/><path class="ln" d="M280,332H240"/>
+
+  <!-- Lane 3: Bundle -->
+  <path class="ln" d="M140,380V435"/><path class="ln" d="M650,380V435"/>
+  <rect x="20" y="420" width="1160" height="110" rx="12" fill="#fefce8" stroke="#ca8a04" stroke-dasharray="6 4"/>
+  <text x="36" y="442" class="g" fill="#a16207">3 · SAVED INFERENCE BUNDLE   models/saved/forecast_sea_v1/</text>
+  <g class="s">
+    <rect x="40" y="455" width="150" height="50" rx="6" fill="#fff" stroke="#ca8a04"/><text x="115" y="485" text-anchor="middle">model_weights.pt</text>
+    <rect x="205" y="455" width="150" height="50" rx="6" fill="#fff" stroke="#ca8a04"/><text x="280" y="485" text-anchor="middle">config.json</text>
+    <rect x="370" y="455" width="150" height="50" rx="6" fill="#fff" stroke="#ca8a04"/><text x="445" y="485" text-anchor="middle">scaler.joblib</text>
+    <rect x="535" y="455" width="150" height="50" rx="6" fill="#fff" stroke="#ca8a04"/><text x="610" y="485" text-anchor="middle">feature_schema.json</text>
+    <rect x="700" y="455" width="150" height="50" rx="6" fill="#fff" stroke="#ca8a04"/><text x="775" y="485" text-anchor="middle">metrics.json</text>
+    <rect x="865" y="455" width="150" height="50" rx="6" fill="#fff" stroke="#ca8a04"/><text x="940" y="485" text-anchor="middle">training_metadata.json</text>
+    <rect x="1030" y="455" width="130" height="50" rx="6" fill="#fff" stroke="#ca8a04"/><text x="1095" y="485" text-anchor="middle">README.md</text>
+  </g>
+
+  <!-- Lane 4: Serve -->
+  <path class="ln" d="M600,530V585"/>
+  <rect x="20" y="570" width="1160" height="170" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-dasharray="6 4"/>
+  <text x="36" y="592" class="g" fill="#15803d">4 · INFERENCE, EXPLANATIONS &amp; DASHBOARD (never imports src/training)</text>
+  <rect x="40" y="605" width="250" height="115" rx="8" fill="#fff" stroke="#16a34a"/>
+  <text x="165" y="628" text-anchor="middle" class="t">Load + predict</text>
+  <text x="165" y="648" text-anchor="middle" class="s">torch.load(weights_only=True)</text>
+  <text x="165" y="666" text-anchor="middle" class="s">forecast = baseline + Σ evidence</text>
+  <text x="165" y="705" text-anchor="middle" class="c">src/inference/predict.py</text>
+  <rect x="330" y="605" width="250" height="115" rx="8" fill="#fff" stroke="#16a34a"/>
+  <text x="455" y="628" text-anchor="middle" class="t">Explainability</text>
+  <text x="455" y="648" text-anchor="middle" class="s">evidence by feature &amp; time</text>
+  <text x="455" y="666" text-anchor="middle" class="s">model-attributed drivers</text>
+  <text x="455" y="705" text-anchor="middle" class="c">src/explainability/</text>
+  <rect x="620" y="605" width="250" height="115" rx="8" fill="#fff" stroke="#16a34a"/>
+  <text x="745" y="628" text-anchor="middle" class="t">Root-cause tools</text>
+  <text x="745" y="648" text-anchor="middle" class="s">anomaly z-score · Granger</text>
+  <text x="745" y="666" text-anchor="middle" class="s">counterfactual patch masking</text>
+  <text x="745" y="705" text-anchor="middle" class="c">src/causal/</text>
+  <rect x="910" y="605" width="250" height="115" rx="8" fill="#fff" stroke="#16a34a"/>
+  <text x="1035" y="628" text-anchor="middle" class="t">Streamlit dashboard</text>
+  <text x="1035" y="648" text-anchor="middle" class="s">Overview · Forecast · Evidence</text>
+  <text x="1035" y="666" text-anchor="middle" class="s">Root Cause · Comparison</text>
+  <text x="1035" y="705" text-anchor="middle" class="c">app/dashboard.py</text>
+  <path class="ln" d="M290,662H330"/><path class="ln" d="M580,662H620"/><path class="ln" d="M870,662H910"/>
+</svg>

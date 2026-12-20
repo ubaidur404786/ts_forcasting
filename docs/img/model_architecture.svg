@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <!-- Forecast-SEA + EvidenceCast model architecture (matches src/models/*, configs/models/forecast_sea.yaml) -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker>
+    <style>
+      .t{font-size:15px;font-weight:600;fill:#0f172a}
+      .s{font-size:12px;fill:#334155}
+      .sh{font-size:12px;fill:#7c3aed;font-family:Consolas,monospace}
+      .grp{font-size:13px;font-weight:700;letter-spacing:1px}
+      .ln{stroke:#475569;stroke-width:1.6;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="1200" height="860" fill="#ffffff"/>
+  <text x="600" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">Forecast-SEA + EvidenceCast — Model Architecture</text>
+  <text x="600" y="62" text-anchor="middle" class="s">B = batch · L = 168 lookback · C = channels · P = 24 patch len (stride 12) · M = 13 patches · D = 64 · H = 24 horizon</text>
+
+  <!-- Input -->
+  <rect x="440" y="85" width="320" height="56" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="600" y="109" text-anchor="middle" class="t">Input window (scaled, train-fit scaler)</text>
+  <text x="600" y="129" text-anchor="middle" class="sh">x : [B, L, C]</text>
+  <path class="ln" d="M600,141V170"/>
+
+  <!-- Encoder group -->
+  <rect x="300" y="160" width="600" height="400" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-dasharray="6 4"/>
+  <text x="318" y="182" class="grp" fill="#1d4ed8">PATCH ENCODER (channel-independent, PatchTST-style)</text>
+
+  <rect x="400" y="195" width="400" height="52" rx="8" fill="#fff" stroke="#3b82f6"/>
+  <text x="600" y="217" text-anchor="middle" class="t">Patching (unfold)</text>
+  <text x="600" y="236" text-anchor="middle" class="sh">[B, C, M, P] → reshape [B·C, M, P]</text>
+  <path class="ln" d="M600,247V262"/>
+
+  <rect x="400" y="262" width="400" height="52" rx="8" fill="#fff" stroke="#3b82f6"/>
+  <text x="600" y="284" text-anchor="middle" class="t">Linear patch embedding P→D + learned positions</text>
+  <text x="600" y="303" text-anchor="middle" class="sh">[B·C, M, D]</text>
+  <path class="ln" d="M600,314V329"/>
+
+  <rect x="400" y="329" width="400" height="80" rx="8" fill="#fff" stroke="#0891b2"/>
+  <text x="600" y="351" text-anchor="middle" class="t">SEA-Net multi-scale temporal conv</text>
+  <text x="600" y="370" text-anchor="middle" class="s">Conv1d k=3 | k=5 | k=7 → mean → ReLU → Dropout</text>
+  <text x="600" y="388" text-anchor="middle" class="s">+ residual → LayerNorm</text>
+  <text x="600" y="403" text-anchor="middle" class="sh">[B·C, M, D]</text>
+  <path class="ln" d="M600,409V424"/>
+
+  <rect x="400" y="424" width="400" height="80" rx="8" fill="#fff" stroke="#3b82f6"/>
+  <text x="600" y="446" text-anchor="middle" class="t">Transformer encoder × 2</text>
+  <text x="600" y="465" text-anchor="middle" class="s">Multi-head self-attn (4 heads) · FFN 128 · dropout 0.1</text>
+  <text x="600" y="483" text-anchor="middle" class="s">Add &amp; Norm after each sub-layer</text>
+  <text x="600" y="498" text-anchor="middle" class="sh">[B·C, M, D]</text>
+  <path class="ln" d="M600,504V519"/>
+  <text x="600" y="540" text-anchor="middle" class="sh">reshape → z : [B, C, M, D]</text>
+  <path class="ln" d="M600,548V590"/>
+
+  <!-- MIL group -->
+  <rect x="300" y="580" width="600" height="170" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-dasharray="6 4"/>
+  <text x="318" y="602" class="grp" fill="#6d28d9">EVIDENCECAST — CHANNEL × TIME MIL HEAD</text>
+  <rect x="400" y="612" width="400" height="40" rx="8" fill="#fff" stroke="#7c3aed"/>
+  <text x="600" y="637" text-anchor="middle" class="t">+ channel embedding  →  instances (c, m)</text>
+  <path class="ln" d="M520,652L460,667"/><path class="ln" d="M680,652L740,667"/>
+  <rect x="330" y="667" width="250" height="48" rx="8" fill="#fff" stroke="#7c3aed"/>
+  <text x="455" y="688" text-anchor="middle" class="t">Gate: σ(Linear D→H)</text>
+  <text x="455" y="706" text-anchor="middle" class="s">relevance g ∈ (0,1)</text>
+  <rect x="620" y="667" width="250" height="48" rx="8" fill="#fff" stroke="#7c3aed"/>
+  <text x="745" y="688" text-anchor="middle" class="t">Contribution: Linear D→H</text>
+  <text x="745" y="706" text-anchor="middle" class="s">signed value v</text>
+  <text x="600" y="737" text-anchor="middle" class="sh">evidence = g ⊙ v : [B, H, C, M]</text>
+
+  <!-- Baseline branch -->
+  <rect x="40" y="440" width="220" height="90" rx="8" fill="#fefce8" stroke="#ca8a04"/>
+  <text x="150" y="464" text-anchor="middle" class="t">Baseline (no params)</text>
+  <text x="150" y="484" text-anchor="middle" class="s">last_value of target</text>
+  <text x="150" y="500" text-anchor="middle" class="s">(or seasonal_naive)</text>
+  <text x="150" y="518" text-anchor="middle" class="sh">b : [B, H]</text>
+  <path class="ln" d="M440,113H150V440"/>
+
+  <!-- Combine -->
+  <path class="ln" d="M600,750V775"/>
+  <path class="ln" d="M150,530V805H430"/>
+  <rect x="430" y="775" width="340" height="60" rx="30" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="600" y="801" text-anchor="middle" class="t">ŷ = b + Σ_c,m evidence</text>
+  <text x="600" y="820" text-anchor="middle" class="sh">forecast : [B, H]  (exact, test-enforced)</text>
+
+  <!-- Side notes -->
+  <rect x="930" y="200" width="240" height="190" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="945" y="224" class="t">Outputs</text>
+  <text x="945" y="248" class="s">• forecast [B, H]</text>
+  <text x="945" y="268" class="s">• baseline [B, H]</text>
+  <text x="945" y="288" class="s">• evidence [B, H, C, M]</text>
+  <text x="945" y="316" class="t">Training</text>
+  <text x="945" y="340" class="s">batch 8 · FP16 autocast</text>
+  <text x="945" y="360" class="s">RTX 3050 6 GB</text>
+
+  <rect x="930" y="590" width="240" height="160" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="945" y="614" class="t">Explanations</text>
+  <text x="945" y="638" class="s">Come only from MIL evidence,</text>
+  <text x="945" y="656" class="s">never from attention weights.</text>
+  <text x="945" y="680" class="s">Evidence = model-attributed</text>
+  <text x="945" y="698" class="s">driver, not a root cause.</text>
+  <text x="945" y="722" class="s">Sum by channel → per-feature</text>
+  <text x="945" y="740" class="s">drivers in the dashboard.</text>
+</svg>
