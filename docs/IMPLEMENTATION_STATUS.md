@@ -25,7 +25,7 @@ Interpretation: on UCI, MIL evidence ranking is not faithful under this protocol
 modestly faithful. Superseded by the saved T2 run below.
 
 ## Planned
-T10 reports · T11 monitoring · T12 FastAPI · T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
+T11 monitoring · T12 FastAPI · T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
 
 ## T2 — Faithfulness script (done, 2026-12-20)
 - `scripts/faithfulness.py` + `configs/faithfulness.yaml`; writes `artifacts/results/faithfulness_<dataset>.json`
@@ -121,3 +121,12 @@ overlap is the stricter measure. Stability means the evidence is consistent; it 
   0.8–1.0 on both. Magnitudes depend on the strategy: RTE `consommation` 7568 (mean) vs 1839 (seasonal), in target units.
   Seasonal leaves calendar features nearly unchanged (they repeat daily), so their sensitivity is ~0 there.
 - Label: counterfactual sensitivity of the model, not a physical cause. Tests: `tests/test_counterfactual.py` (4). Suite: 56 passed.
+
+## T10 — Investigation reports (done, 2026-12-20)
+- `src/investigation/report.py`, `scripts/investigate.py`, `configs/investigation.yaml`: for the 5 most severe T8 z-events
+  per model, forecast vs actual on the event hours (past-only lookback) plus three rankings kept separate and never merged:
+  MIL evidence (gross), counterfactual sensitivity (median strategy, train-range clipped), and Granger p-values
+  (720 h past-only, Bonferroni). Top-5 overlap between rankings is reported. Output: artifacts/reports/<name>/event_*.{json,html}.
+- Results (10 reports): MIL vs CF top-5 overlap 0.8–1.0. Granger tops are often calendar features (hour_cos for all RTE events),
+  which reflects daily periodicity, not a driver. Every report states that none of the rankings proves physical causality.
+- Tests: `tests/test_report.py` (2). Suite: 58 passed.

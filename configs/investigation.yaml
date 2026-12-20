@@ -1,0 +1,15 @@
+# Settings for scripts/investigate.py (T10): investigation reports for the top deviation events.
+top_events: 5                  # most severe z-events from artifacts/results/deviation_<name>.json
+cf_strategy: median            # counterfactual replacement strategy (see configs/counterfactual.yaml)
+clip_to_train_range: true
+granger_history: 720           # past-only hours before the event used for Granger tests
+granger_maxlag: 24
+granger_alpha: 0.05            # Bonferroni-corrected over channels
+top_k: 5                       # top-k overlap between rankings (reported, never merged)
+models:
+  - bundle: models/saved/forecast_sea_v1
+    name: uci_household
+    data: data/processed/uci_household_hourly.parquet
+  - bundle: models/saved/forecast_sea_rte_v1
+    name: force_rte
+    data: data/processed/force_rte_hourly.parquet
