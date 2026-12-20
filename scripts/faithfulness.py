@@ -65,7 +65,7 @@ def main() -> int:
             continue
         out = {"dataset": m["dataset"], "bundle": m["bundle"], "created": datetime.now(timezone.utc).isoformat(),
                "settings": {k: cfg[k] for k in ("n_windows", "steps", "n_random", "seed")}, **res}
-        path = ROOT / "artifacts/results" / f"faithfulness_{m['dataset']}.json"
+        path = ROOT / "artifacts/results" / f"faithfulness_{m.get('name', m['dataset'])}.json"
         path.write_text(json.dumps(out, indent=2))
         print("wrote", path.relative_to(ROOT))
     return 0

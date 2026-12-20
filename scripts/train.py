@@ -20,10 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))  # so "src" imports work when run as a script
 
 from src.data.windowing import make_windows, split_mask  # noqa: E402
-from src.evaluation.metrics import all_metrics, mase_scale  # noqa: E402
+from src.evaluation.metrics import all_metrics, interval_metrics, mase_scale  # noqa: E402
 from src.models.forecast_sea import ForecastSEA  # noqa: E402
 from src.training.bundle import save_bundle  # noqa: E402
-from src.training.trainer import fit, pick_device, predict  # noqa: E402
+from src.training.trainer import fit, pick_device, predict, predict_quantiles  # noqa: E402
 
 
 def load(path: str) -> dict:
@@ -94,6 +94,11 @@ def main() -> int:
     scale = mase_scale(train_target, load("configs/models/baselines.yaml")["mase_season"])
     metrics = {"split": "test", "units": ds["target_unit"], "n_windows": len(y_test), "smoke": args.smoke,
                **all_metrics(y_test, pred, scale)}
+    if model.quantiles:  # interval quality on the same test windows, target unit
+        qp = predict_quantiles(model, dl["test"], device).numpy()[: len(y_test)] * sd + mu
+        metrics["quantiles"] = model.quantiles
+        metrics["interval_metrics"] = interval_metrics(y_test, qp, model.quantiles)
+        print("interval", metrics["interval_metrics"])
     peak = torch.cuda.max_memory_allocated() / 1e9 if device.type == "cuda" else 0.0
     print(f"test MAE {metrics['mae']:.4f}  RMSE {metrics['rmse']:.4f}  MASE {metrics['mase']:.3f}"
           f" | peak VRAM {peak:.2f} GB | {time.time() - t0:.0f}s")

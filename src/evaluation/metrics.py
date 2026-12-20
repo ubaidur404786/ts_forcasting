@@ -46,3 +46,16 @@ def per_horizon(y_true: np.ndarray, y_pred: np.ndarray, scale: float) -> list[di
 def at_steps(per: list[dict[str, float]], steps: list[int]) -> dict[str, dict[str, float]]:
     """Pick 1-based steps (e.g. 1, 6, 24 hours ahead) out of a per_horizon list."""
     return {f"{s}h": per[s - 1] for s in steps if 1 <= s <= len(per)}
+
+
+def interval_metrics(y_true: np.ndarray, q_pred: np.ndarray, quantiles: list[float]) -> dict[str, float]:
+    """Coverage/width of the outer interval + mean pinball. q_pred [N, H, Q], sorted quantiles."""
+    lo, hi = q_pred[..., 0], q_pred[..., -1]
+    q = np.asarray(quantiles)
+    err = y_true[..., None] - q_pred
+    pin = np.maximum(q * err, (q - 1) * err)
+    return {"interval": f"P{round(q[0] * 100)}-P{round(q[-1] * 100)}",
+            "nominal_coverage": float(q[-1] - q[0]),
+            "coverage": float(np.mean((y_true >= lo) & (y_true <= hi))),
+            "mean_width": float(np.mean(hi - lo)),
+            "pinball": float(pin.mean())}

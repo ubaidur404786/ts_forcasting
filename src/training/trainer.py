@@ -17,6 +17,20 @@ def pick_device(name: str) -> torch.device:
     return torch.device(name)
 
 
+def pinball_loss(q_pred: torch.Tensor, y: torch.Tensor, quantiles: list[float]) -> torch.Tensor:
+    """Mean pinball (quantile) loss. q_pred [B, H, Q], y [B, H]."""
+    q = torch.tensor(quantiles, device=y.device, dtype=q_pred.dtype)  # [Q]
+    err = y.unsqueeze(-1) - q_pred                                     # [B, H, Q]
+    return torch.maximum(q * err, (q - 1) * err).mean()
+
+
+def _loss(out: dict, y: torch.Tensor, model) -> torch.Tensor:
+    """MSE for point models; pinball over all quantiles for quantile models."""
+    if "quantiles" in out:
+        return pinball_loss(out["quantiles"].float(), y, model.quantiles)
+    return nn.functional.mse_loss(out["forecast"].float(), y)
+
+
 def _run_epoch(model, loader, device, opt=None, scaler=None, cfg=None, max_batches=None) -> float:
     """One pass over `loader`. Trains when `opt` is given, else evaluates. Returns mean loss."""
     train = opt is not None
@@ -28,8 +42,7 @@ def _run_epoch(model, loader, device, opt=None, scaler=None, cfg=None, max_batch
             break
         x, y = x.to(device), y.to(device)               # [B, L, C], [B, H]
         with torch.set_grad_enabled(train), torch.autocast(device.type, enabled=use_amp):
-            pred = model(x)["forecast"]                  # [B, H]
-            loss = nn.functional.mse_loss(pred.float(), y)
+            loss = _loss(model(x), y, model)
         if train:
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
@@ -77,3 +90,10 @@ def predict(model: nn.Module, loader: DataLoader, device: torch.device) -> torch
     """Forecasts for every batch, concatenated on CPU: [N, H]."""
     model.eval().to(device)
     return torch.cat([model(x.to(device))["forecast"].float().cpu() for x, _ in loader])
+
+
+@torch.no_grad()
+def predict_quantiles(model: nn.Module, loader: DataLoader, device: torch.device) -> torch.Tensor:
+    """Quantile forecasts concatenated on CPU: [N, H, Q]. Only for quantile models."""
+    model.eval().to(device)
+    return torch.cat([model(x.to(device))["quantiles"].float().cpu() for x, _ in loader])

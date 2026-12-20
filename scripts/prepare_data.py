@@ -6,6 +6,8 @@ import argparse
 import sys
 from pathlib import Path
 
+import json
+
 import joblib
 import yaml
 
@@ -15,6 +17,7 @@ sys.path.insert(0, str(ROOT))  # so "src" imports work when run as a script
 from src.data.loaders.uci import load_uci_raw  # noqa: E402
 from src.data.loaders.force import load_force  # noqa: E402
 from src.data import preprocessing as prep  # noqa: E402
+from src.data.validation import validate_frame  # noqa: E402
 
 
 def main() -> int:
@@ -40,6 +43,18 @@ def main() -> int:
     hourly = prep.fill_short_gaps(hourly, ds["missing_values"]["max_gap_hours"])
     hourly = prep.add_calendar_features(hourly)
     hourly["split"] = prep.chronological_split(hourly, tr["splits"])
+
+    # Validate before saving: errors (duplicates, inf, constants, bad grid) stop here.
+    vcfg = yaml.safe_load((ROOT / "configs/validation.yaml").read_text())
+    report = validate_frame(hourly, ds["features"], vcfg)
+    rep_path = ROOT / vcfg["report_dir"] / f"data_validation_{args.dataset}_prepare.json"
+    rep_path.parent.mkdir(parents=True, exist_ok=True)
+    rep_path.write_text(json.dumps({"dataset": args.dataset, "stage": "prepare", **report}, indent=2))
+    for i in report["issues"]:
+        print(f"  [{i['severity']}] {i['check']}: {i['message']}")
+    if not report["ok"]:
+        print(f"Validation failed, nothing saved. See {rep_path.relative_to(ROOT)}")
+        return 1
 
     # Scaler: measured features only (calendar features are already in [-1, 1]).
     scaler = prep.fit_scaler(hourly[hourly["split"] == "train"], ds["features"])

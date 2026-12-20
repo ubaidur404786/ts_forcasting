@@ -1,0 +1,14 @@
+# Faithfulness settings for the T5 quantile bundles (separate output names; old results kept).
+n_windows: 50        # evenly spaced test windows per model
+steps: 8             # deletion steps (fraction of segments masked grows 0 -> 1)
+n_random: 5          # random segment orders per window (the baseline)
+seed: 0
+models:
+  - bundle: models/saved/forecast_sea_q_v1
+    dataset: uci_household
+    name: uci_household_q   # output: faithfulness_uci_household_q.json
+    data: data/processed/uci_household_hourly.parquet
+  - bundle: models/saved/forecast_sea_rte_q_v1
+    dataset: force_rte
+    name: force_rte_q       # output: faithfulness_force_rte_q.json
+    data: data/processed/force_rte_hourly.parquet

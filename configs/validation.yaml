@@ -1,0 +1,7 @@
+# Data validation thresholds (used by src/data/validation.py).
+# Errors stop prepare_data; warnings are only reported.
+expected_frequency: 1h
+max_nan_fraction: 0.05          # warn if a feature column has more NaN than this
+max_constant_run_hours: 24      # warn if a feature is flat for longer than this
+max_gap_warn_hours: 6           # warn about missing-timestamp gaps longer than this
+report_dir: artifacts/reports

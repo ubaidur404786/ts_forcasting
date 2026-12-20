@@ -25,8 +25,7 @@ Interpretation: on UCI, MIL evidence ranking is not faithful under this protocol
 modestly faithful. Superseded by the saved T2 run below.
 
 ## Planned
-T4 data validation ·
-T5 quantiles · T6 DLinear/TCN · T7 stability · T8 deviation/change points · T9 counterfactual
+T6 DLinear/TCN · T7 stability · T8 deviation/change points · T9 counterfactual
 strategies · T10 reports · T11 monitoring · T12 FastAPI · T13 dashboard · T14 efficiency · T15 Docker/CI/docs.
 
 ## T2 — Faithfulness script (done, 2026-12-20)
@@ -61,3 +60,20 @@ its saved metrics.json (MAE 1342.375 MW).
 
 Findings: on RTE Forecast-SEA wins overall but LightGBM is better at 1 h ahead. On UCI LightGBM beats
 Forecast-SEA at every highlighted step.
+
+## T4 — Data validation (done, 2026-12-20)
+- `src/data/validation.py`: checks sorted/unique datetime index, regular 1h grid, missing-timestamp gaps,
+  missing columns, inf, NaN fraction, constant columns, long flat runs. Errors vs warnings; thresholds in `configs/validation.yaml`.
+- `scripts/prepare_data.py` now validates before saving and saves nothing on errors.
+- `scripts/validate_data.py` checks the existing processed parquet (read-only) → `artifacts/reports/data_validation_<ds>_processed.json`.
+- Results on current data: RTE 0 errors, 0 warnings. UCI 0 errors, 2 warnings (Sub_metering_1 flat 631 h, Sub_metering_2 flat 158 h — long zero-use periods, kept).
+
+## T5 — Quantile forecasting (done, 2026-12-20)
+- Optional `model.quantiles` (e.g. [0.1, 0.5, 0.9]). Median = `forecast` = baseline + evidence.sum(); other quantiles = median -/+ softplus gaps from extra MIL heads, so P10 <= P50 <= P90.
+- Pinball loss when quantiles are set; MSE otherwise. `interval_metrics` (coverage, width, pinball) saved in metrics.json.
+- Old bundles (quantiles null) load unchanged. New configs: `forecast_sea_q.yaml`, `forecast_sea_rte_q.yaml` (save to `*_q_v1`, old models untouched).
+- Test results, quantile model vs old point model (old in brackets):
+  - UCI: MAE 0.416 (0.439) kW, RMSE 0.602 (0.594), MASE 0.628 (0.663); P10-P90 coverage 0.785 (nominal 0.80), width 1.29 kW. Early stop epoch 18.
+  - RTE: MAE 1188 (1342) MW, RMSE 1754 (1898), MASE 0.442 (0.499); coverage 0.753, width 3369 MW. Ran all 30 epochs; val still falling.
+- Faithfulness (`configs/faithfulness_q.yaml`): UCI ratio 1.13, beats random 77% (old 1.00, 50%); RTE 1.25, 98% (old 1.23, 98%).
+- Caveats: intervals slightly under-cover; gain cannot be split between loss change and extra heads; evidence = model sensitivity, not causality.
