@@ -16,7 +16,7 @@ ev = ms.predict_window(end)["evidence"]  # [H, C, M] kW
 
 ui.hero("Step 1 · Forecast", "What happens in the next 24 hours?",
         f"Starting {df.index[end]:%A %d %B %Y, %H:%M}. The blue line is the model's forecast; "
-        "the white line is what actually happened (kept aside for checking).")
+        "the black line is what actually happened (kept aside for checking).")
 
 err = (fr["actual_kw"] - fr["forecast_kw"]).abs().mean()
 err_b = (fr["actual_kw"] - fr["baseline_kw"]).abs().mean()

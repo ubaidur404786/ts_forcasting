@@ -23,10 +23,12 @@ def test_comparison_table(tmp_path):
     (tmp_path / "m").mkdir(); (tmp_path / "r").mkdir()
     (tmp_path / "m" / "metrics.json").write_text(json.dumps(
         {"mae": 2.0, "rmse": 3.0, "mase": 1.0, "smape": 9.0}))
-    (tmp_path / "r" / "b.json").write_text(json.dumps(
-        {"results": {"naive": {"mae": 1.0, "rmse": 2.0, "mase": 0.5, "smape": 8.0}}}))
+    (tmp_path / "r" / "naive_uci_household.json").write_text(json.dumps(
+        {"results": {"naive": {"mae": 1.0, "rmse": 2.0, "mase": 0.5, "smape": 8.0, "at_steps": {}}}}))
+    (tmp_path / "r" / "stability_uci_household.json").write_text(json.dumps({"results": [1, 2]}))  # skipped
     tab = ms.comparison_table(tmp_path / "m", tmp_path / "r")
     assert list(tab["model"]) == ["naive", "forecast_sea"]
+    assert list(tab.columns) == ["model", "mae", "rmse", "mase", "smape"]
 
 
 def test_app_never_imports_training():

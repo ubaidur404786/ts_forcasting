@@ -25,7 +25,7 @@ ui.hero("Can I trust it? · How it works", "From raw signals to explained foreca
 ui.kpis([("Lookback", f"{S['lookback']} h", "one week of history"),
          ("Horizon", f"{S['horizon']} h", "forecast length"),
          ("Patches", f"{mc['patch_length']} h / {mc['patch_stride']} h", "length / stride"),
-         ("Model size", f"d={mc['d_model']} · {mc['encoder_layers']} layers", f"{mc['n_heads']} heads")])
+         ("Model size", f"d = {mc['d_model']}", f"{mc['encoder_layers']} layers · {mc['n_heads']} heads")])
 
 ui.section("Architecture")
 svg("model_architecture.svg")

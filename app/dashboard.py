@@ -9,9 +9,12 @@ import streamlit as st
 
 from app.components import ui
 
-st.set_page_config(page_title="EvidenceCast", page_icon="⚡", layout="wide")
+STATIC = Path(__file__).parent / "static"
+st.set_page_config(page_title="EvidenceCast", page_icon=str(STATIC / "favicon.png"), layout="wide")
+st.logo(str(STATIC / "icon.png"), size="large")
 ui.setup()
 ui.sidebar_brand()
+ui.sidebar_faq()
 
 V = Path(__file__).parent / "views"
 nav = st.navigation({
@@ -31,5 +34,6 @@ nav = st.navigation({
         st.Page(V / "benchmark.py", title="Benchmark", icon=":material/leaderboard:"),
         st.Page(V / "how.py", title="How it works", icon=":material/account_tree:"),
     ],
+    "Help": [st.Page(V / "guide.py", title="User guide", icon=":material/menu_book:")],
 })
 nav.run()

@@ -66,9 +66,13 @@ def comparison_table(p_metrics_dir: Path, results_dir: Path) -> pd.DataFrame:
     rows = []
     m = json.loads((p_metrics_dir / "metrics.json").read_text())
     rows.append({"model": "forecast_sea", **{k: m[k] for k in ("mae", "rmse", "mase", "smape")}})
-    for f in sorted(results_dir.glob("*.json")):
-        for name, met in json.loads(f.read_text()).get("results", {}).items():
-            rows.append({"model": name, **met})
+    for f in sorted(results_dir.glob("*_uci_household.json")):  # same dataset as the bundle
+        res = json.loads(f.read_text()).get("results")
+        if not isinstance(res, dict):  # not a metrics file (e.g. stability, deviation)
+            continue
+        for name, met in res.items():
+            if name != "forecast_sea" and isinstance(met, dict) and "mae" in met:
+                rows.append({"model": name, **{k: met[k] for k in ("mae", "rmse", "mase", "smape")}})
     return pd.DataFrame(rows).sort_values("mae").reset_index(drop=True)
 
 

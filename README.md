@@ -1,58 +1,46 @@
 # Forecast-SEA + EvidenceCast
 
-**An interpretable multivariate time-series forecaster: every forecast comes with an exact, additive explanation.**
+**An interpretable time-series forecaster: every forecast comes with an exact, additive explanation.**
 
-Forecast-SEA is the model. It predicts the next 24 hours from the last 168 hours of several input series. EvidenceCast is a local Streamlit dashboard. It loads the saved model and shows forecasts, the inputs that drove them, and root-cause exploration tools. Everything runs on one laptop GPU (RTX 3050, 6 GB) with no cloud services. This is a portfolio project and has not been deployed anywhere.
+### ▶ Live demo: [tsforcasting-aq2v4svvwleycirnmzebgw.streamlit.app](https://tsforcasting-aq2v4svvwleycirnmzebgw.streamlit.app/)
+Free Streamlit Cloud (CPU). If the app is asleep, the first visit takes about a minute to wake it up. A step-by-step **User guide** and a plain-English **FAQ** are inside the app.
 
-## What problem does it solve?
+![EvidenceCast: the story](app/static/guide/story.png)
 
-Accurate forecasters are usually black boxes. Explanations added afterwards, such as SHAP, LIME or attention maps, are approximations that can disagree with the actual prediction. Forecast-SEA is built so that the explanation **is** the forecast:
+| 1 · Forecast (next 24 h vs what happened) | 2 · Evidence (what pushed it up or down) |
+|---|---|
+| ![Forecast](app/static/guide/forecast.png) | ![Evidence](app/static/guide/evidence.png) |
+| **3 · Investigate (surprises, what-if, candidate drivers)** | **Benchmark (honest comparison)** |
+| ![Investigate](app/static/guide/investigate.png) | ![Benchmark](app/static/guide/benchmark.png) |
+
+## The problem
+
+Accurate forecasters are usually black boxes. When a grid operator or a facility manager sees "demand jumps tomorrow at 7 pm", they need to know **why** before they act. Explanations added afterwards, such as SHAP, LIME or attention maps, are approximations: they can disagree with the prediction they claim to explain, and nobody can check them.
+
+## The solution
+
+Forecast-SEA is built so that the explanation **is** the forecast:
 
 ```
 forecast[h] = baseline[h] + Σ_c Σ_m evidence[h, c, m]
 ```
 
-Each evidence value is a signed number. It belongs to one input channel `c` and one time window `m`, and it says how much that window pushed forecast hour `h` up or down. The sum is exact, and a unit test enforces it.
+Each evidence value is a signed number tied to one input signal `c` and one slice of the past week `m`. It says how much that slice pushed forecast hour `h` up or down. The sum is exact, and a unit test enforces it. EvidenceCast, the Streamlit dashboard, turns this into a guided story: forecast, evidence, investigation, and an honest benchmark.
 
-### Where this kind of model fits
-Any hourly forecast with several inputs where people must **trust and act on** the result:
+> Evidence is a *model-attributed driver*. It shows what the **model** relied on, not a proven real-world root cause.
 
-| Domain | Example forecast | What the evidence answers |
-|---|---|---|
-| Energy and utilities | Day-ahead demand for a grid or a household | Is tomorrow's peak driven by temperature, the weekday pattern or a recent trend? |
-| Renewables | Solar or wind output | Which weather input and which time window moved the forecast? |
-| Retail and supply chain | Hourly demand per store | Did promotions, the calendar or recent sales drive the spike? |
-| IoT and industry | Sensor load, machine temperature | Which sensor is pushing the forecast toward an alarm? |
-| IT operations | Server load, traffic, call volume | Is the surge seasonal or caused by a recent change? |
-| Smart buildings | HVAC and energy use | How much does outdoor temperature add compared with occupancy? |
-
-> Evidence is a *model-attributed driver*. It shows what the **model** relied on, not a proven real-world root cause. The root-cause pages are tools for exploring hypotheses.
+It fits any hourly, multi-input forecast where people must trust and act on the result: energy demand, renewables output, retail demand, sensor loads, IT traffic and building energy.
 
 ## Architecture
 
 ![Model architecture](docs/img/model_architecture.svg)
 
-1. **Patching:** the input `[B, L, C]` is split into overlapping patches per channel (length 24, stride 12), giving M = 13.
-2. **Patch embedding:** a linear layer from P to D (D = 64), plus learned positions.
-3. **SEA-Net-style multi-scale convolution:** convolutions with kernels 3, 5 and 7 are averaged, then a residual connection and LayerNorm.
-4. **Transformer encoder:** 2 layers, 4 heads (PatchTST style). Output `z: [B, C, M, D]`.
-5. **EvidenceCast MIL head:** each (channel, patch) pair is an instance. A sigmoid **gate** multiplies a signed **contribution** for each horizon step, giving evidence `[B, H, C, M]`.
-6. **Forecast:** baseline (the last value) plus the sum of all evidence.
+A PatchTST-style encoder splits the last 168 h of each signal into patches, sharpens them with SEA-Net-style multi-scale convolutions and a 2-layer Transformer. The EvidenceCast MIL head then turns every (signal, patch) pair into one gated, signed contribution per forecast hour. Explanations come only from this evidence, never from attention weights.
 
-Explanations come only from the MIL evidence, never from attention weights. Details: [docs/architecture.md](docs/architecture.md).
-
-## End-to-end workflow
-
-![Workflow](docs/img/workflow.svg)
-
-1. **Data:** download, then prepare. The split is chronological and the scaler is fitted on the training data only.
-2. **Training:** a smoke test, then full training with early stopping.
-3. **Evaluation:** the baselines and the full evaluation.
-4. **Saved bundle:** `model_weights.pt`, `config.json`, `scaler.joblib`, `feature_schema.json`, `metrics.json`, `training_metadata.json` and `README.md`.
-5. **Prediction and dashboard:** prediction, explanation, and the dashboard. The dashboard never imports training code and loads weights with `weights_only=True`.
+**More detail:** the layer-by-layer breakdown is in [docs/architecture.md](docs/architecture.md). The end-to-end workflow diagram is in [docs/img/workflow.svg](docs/img/workflow.svg), and the dashboard walkthrough is in [docs/dashboard_guide.md](docs/dashboard_guide.md).
 
 ## Results (chronological test split, L = 168 h, H = 24 h)
-These are test-split metrics in original units, after undoing the scaling.
+Test-split metrics in original units, read from the saved result files.
 
 **UCI Household Power (kW, 4,576 test windows)**
 
@@ -61,28 +49,22 @@ These are test-split metrics in original units, after undoing the scaling.
 | Seasonal naive 24 h | 0.510 | 0.759 | 0.770 | 49.1 |
 | Seasonal naive 168 h | 0.554 | 0.800 | 0.836 | 54.6 |
 | LightGBM (direct) | **0.418** | **0.571** | **0.631** | **45.2** |
+| TCN | 0.428 | 0.579 | 0.646 | 46.3 |
+| DLinear | 0.437 | 0.592 | 0.659 | 47.5 |
 | Forecast-SEA | 0.439 | 0.594 | 0.663 | 48.2 |
-
-LightGBM is slightly more accurate. Forecast-SEA beats both seasonal-naive baselines and is within about 5% of LightGBM on MAE. It also gives an exact additive explanation.
 
 **RTE national electricity consumption, France (MW, 2,605 test windows)**
 
 | Model | MAE | RMSE | MASE | sMAPE % |
 |---|---|---|---|---|
-| Forecast-SEA | 1,342 | 1,898 | 0.499 | 2.61 |
+| Seasonal naive 24 h | 2,525 | 3,630 | 0.939 | 5.03 |
+| Seasonal naive 168 h | 3,579 | 5,195 | 1.331 | 6.54 |
+| LightGBM (direct) | 1,530 | 2,103 | 0.569 | 2.97 |
+| TCN | 1,816 | 2,414 | 0.675 | 3.58 |
+| DLinear | 1,465 | 2,107 | 0.545 | 2.85 |
+| Forecast-SEA | **1,342** | **1,898** | **0.499** | **2.61** |
 
-No baselines have been run on RTE yet. Paris temperature stands in for national weather.
-
-### Dashboard (UCI model)
-A guided, dark-themed Streamlit app that tells the story in order: **The story → 1 Forecast → 2 Evidence → 3 Investigate → Benchmark → How it works**. Amber = evidence pushing the forecast up, teal = pushing it down.
-
-![Story](docs/img/story.png)
-
-| 1 · Forecast (hour-by-hour waterfall) | 2 · Evidence (signals × past-week heatmap) |
-|---|---|
-| ![Forecast](docs/img/forecast.png) | ![Evidence](docs/img/evidence.png) |
-| **3 · Investigate (what-if removal, anomalies, Granger)** | **Benchmark (honest comparison)** |
-| ![Investigate](docs/img/investigate.png) | ![Benchmark](docs/img/benchmark.png) |
+On the noisy single household, LightGBM is about 5% more accurate than Forecast-SEA. On the smoother national grid, Forecast-SEA is the most accurate of the six. In both cases it is the only model that explains every forecast exactly. Paris temperature stands in for national weather on RTE. The live demo uses the UCI model.
 
 ## Quick start
 Installation: [docs/setup.md](docs/setup.md) (Python 3.11, optional CUDA GPU).
@@ -94,7 +76,7 @@ Installation: [docs/setup.md](docs/setup.md) (Python 3.11, optional CUDA GPU).
 .\.venv\Scripts\python.exe scripts/evaluate.py --model lightgbm
 .\.venv\Scripts\streamlit.exe run app/dashboard.py
 ```
-Data, models and artifacts are not committed; the scripts recreate them. See [docs/dashboard_guide.md](docs/dashboard_guide.md) and [docs/dataset_guide.md](docs/dataset_guide.md).
+Raw data is not committed; the scripts recreate it. A small demo set (trained bundles, processed data, saved results) is committed so the live app works. See [docs/dashboard_guide.md](docs/dashboard_guide.md) and [docs/dataset_guide.md](docs/dataset_guide.md).
 
 ## Project layout
 ```

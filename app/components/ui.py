@@ -33,6 +33,8 @@ h1, h2, h3, h4 { letter-spacing: -0.015em; color: #202124; }
 .ec-hero h1 { font-size: 2.5rem; margin: .35rem 0 .5rem 0; line-height: 1.1; color: #FFFFFF; }
 .ec-hero h1 span[style] { color: #FFFFFF !important; text-decoration: underline; text-decoration-color: #FDD663;
   text-decoration-thickness: 4px; text-underline-offset: 6px; }
+.ec-hero p span[style] { background: #FFFFFF; padding: .05rem .5rem; border-radius: 999px; font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0,0,0,.12); white-space: nowrap; }
 .ec-hero p { color: #E8F0FE; font-size: 1.05rem; max-width: 760px; margin: 0; }
 .ec-eyebrow { font-family: 'Roboto Mono', monospace; font-size: .74rem; letter-spacing: .16em;
   text-transform: uppercase; color: #1A73E8; font-weight: 600; }
@@ -137,3 +139,35 @@ def sidebar_brand() -> None:
         '<div style="font-size:1.5rem;font-weight:700">Evidence<span style="color:#1A73E8">'
         'Cast</span></div><div style="color:#5F6368;font-size:.85rem">Forecasts that show '
         'their working.</div></div>', unsafe_allow_html=True)
+
+
+FAQ = [
+    ("What am I looking at?",
+     "A forecast of one French household's electricity use for the next 24 hours, built from the "
+     "previous 7 days of meter readings (UCI dataset, 2006–2010, hourly, in kW)."),
+    ("Why is the forecast sometimes wrong?",
+     "Real homes are unpredictable: a guest, a holiday or a broken appliance changes usage in ways "
+     "past data cannot show. The Benchmark page reports the real average error on unseen data."),
+    ("Does 'evidence' tell me the cause?",
+     "No. Evidence shows which past signals the <b>model</b> leaned on. It is a model-attributed "
+     "driver, not proof of what physically happened in the house."),
+    ("The data has gaps. Is that a problem?",
+     "Real meters drop readings. Gaps of up to 6 hours are filled from neighbouring hours; long gaps are left "
+     "empty on purpose rather than invented, and windows that touch them are skipped."),
+    ("Why does a simpler model score better?",
+     "On this dataset LightGBM has a slightly lower error. We show that honestly: Forecast-SEA "
+     "trades a little accuracy for an exact, checkable explanation of every forecast."),
+    ("Why is it slow sometimes?",
+     "This free demo runs on a shared CPU. A forecast can take ~20 s, and the app sleeps when idle, "
+     "so the first visit after a pause needs about a minute to wake up."),
+    ("Is my data sent anywhere?",
+     "No. The demo only reads files that ship with the app. You cannot upload anything, and no "
+     "paid or external AI service is called."),
+]
+
+
+def sidebar_faq() -> None:
+    """Plain-language FAQ for non-technical readers, pinned in the sidebar."""
+    with st.sidebar.popover("Questions? Plain-English FAQ", icon=":material/help:", use_container_width=True):
+        for q, a in FAQ:
+            st.markdown(f"**{q}**  \n<span style='color:{MUTED}'>{a}</span>", unsafe_allow_html=True)

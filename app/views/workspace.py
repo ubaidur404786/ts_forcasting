@@ -44,11 +44,12 @@ st.plotly_chart(fig, width="stretch")
 ui.section("Three rankings (separate methods, do not merge)")
 c1, c2, c3 = st.columns(3)
 c1.caption("MIL evidence (model-attributed)")
-c1.dataframe(pd.DataFrame(r["mil_ranking"])[["channel", "total", "gross"]], hide_index=True)
+c1.dataframe(pd.DataFrame(r["mil_ranking"])[["channel", "total", "gross"]].round(2), hide_index=True)
 c2.caption(f"Counterfactual sensitivity ({r.get('counterfactual_strategy', '?')})")
-c2.dataframe(pd.DataFrame(r["counterfactual_ranking"]), hide_index=True)
+c2.dataframe(pd.DataFrame(r["counterfactual_ranking"]).round(2), hide_index=True)
 c3.caption("Granger screening (statistical, not causal)")
-c3.dataframe(pd.DataFrame(r["statistical_ranking"]), hide_index=True)
+c3.dataframe(pd.DataFrame(r["statistical_ranking"]), hide_index=True,
+              column_config={"p_value": st.column_config.NumberColumn("p-value", format="%.2e")})
 
 a = r.get("agreement_topk", {})
 if a:
